@@ -1,0 +1,12 @@
+{
+  "Name": "RobinExpanded",
+  "Author": "Bentley",
+  "Version": "0.1.0-alpha",
+  "Description": "Adds extra building upgrade levels from Robin, beyond vanilla. First up: the Grand Barn.",
+  "UniqueID": "bentleyplayz59-creator.RobinExpanded",
+  "MinimumApiVersion": "4.0.0",
+  "ContentPackFor": { "UniqueID": "Pathoschild.ContentPatcher" },
+  "Dependencies": [
+    { "UniqueID": "Pathoschild.ContentPatcher", "MinimumVersion": "2.0.0" }
+  ]
+}
