@@ -13,27 +13,61 @@
       "Target": "Data/Buildings",
       "Entries": {
         "{{ModId}}_GrandBarn": {
-          "Name": "{{i18n: GrandBarn.Name}}",
-          "Description": "{{i18n: GrandBarn.Description}}",
+          "Name": "{{i18n:GrandBarn.Name}}",
+          "Description": "{{i18n:GrandBarn.Description}}",
           "Texture": "Mods/{{ModId}}/GrandBarn",
           "Builder": "Robin",
           "BuildCost": 40000,
           "BuildMaterials": [
-            { "ItemId": "(O)388", "Amount": 600 },
-            { "ItemId": "(O)390", "Amount": 350 },
-            { "ItemId": "(O)709", "Amount": 100 }
+            {
+              "ItemId": "(O)388",
+              "Amount": 600
+            },
+            {
+              "ItemId": "(O)390",
+              "Amount": 350
+            },
+            {
+              "ItemId": "(O)709",
+              "Amount": 100
+            }
           ],
           "BuildDays": 3,
           "BuildingToUpgrade": "Deluxe Barn",
-          "Size": { "X": 9, "Y": 4 },
-          "HumanDoor": { "X": 1, "Y": 3 },
-          "AnimalDoor": { "X": 6, "Y": 3, "Width": 2, "Height": 1 },
+          "Size": {
+            "X": 9,
+            "Y": 4
+          },
+          "HumanDoor": {
+            "X": 1,
+            "Y": 3
+          },
+          "AnimalDoor": {
+            "X": 6,
+            "Y": 3,
+            "Width": 2,
+            "Height": 2
+          },
           "AnimalDoorOpenSound": "doorCreak",
           "AnimalDoorCloseSound": "doorCreakReverse",
           "IndoorMap": "Barn3",
           "IndoorMapType": "StardewValley.AnimalHouse",
+          "IndoorItems": [
+            {
+              "Id": "{{ModId}}_GrandBarn_FeedHopper",
+              "ItemId": "(BC)99",
+              "Tile": {
+                "X": 6,
+                "Y": 3
+              },
+              "Indestructible": true,
+              "ClearTile": true
+            }
+          ],
           "MaxOccupants": 20,
-          "ValidOccupantTypes": [ "Barn" ],
+          "ValidOccupantTypes": [
+            "Barn"
+          ],
           "AllowAnimalPregnancy": true,
           "HayCapacity": 600
         }

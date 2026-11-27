@@ -1,41 +1,39 @@
 # RobinExpanded development notes
 
-## Current implementation status
+## First usable Grand Barn milestone
 
-- The project is a pure Content Patcher pack; it does not need a custom DLL for its current feature set.
-- The Grand Barn currently upgrades from the vanilla Deluxe Barn and defines a 9x4 exterior, 20 animal capacity, and 600 hay capacity.
-- The current IndoorMap is still Barn3. The promised larger custom interior is NOT implemented yet.
-- The current building entry does not define IndoorItems for a hay hopper or IndoorItemMoves for upgrade migration. These must be addressed as part of the custom interior milestone.
-- The exterior door coordinates and sprite alignment have not been validated in-game.
-- No Android/SMAPI in-game test has been completed.
+The first release candidate is a Content Patcher-only upgrade from the vanilla Deluxe Barn.
 
-## Verified Stardew 1.6 map/building requirements
+- Building ID: `{{ModId}}_GrandBarn`.
+- Exterior: original custom `GrandBarn.png`, 144x64 pixels, matching the 9x4 tile footprint.
+- Upgrade source: `Deluxe Barn`.
+- Interior: reuses the installed vanilla `Maps/Barn3` asset. No vanilla map or tilesheet is redistributed in this repository.
+- Location type: `StardewValley.AnimalHouse`.
+- Capacity: 20 occupants; `ValidOccupantTypes` includes `Barn`; pregnancy enabled.
+- Hay capacity: 600.
+- Feed hopper: `(BC)99` at interior tile (6,3), indestructible. The same vanilla Barn3 interior is used, so no interior coordinate migration is configured.
+- Exterior animal door: 2x2 tiles, as required for barn animals.
+- Construction: 40,000g, 600 wood, 350 stone, 100 hardwood, three days.
 
-References checked 2026-11-27:
-- https://stardewvalleywiki.com/Modding:Buildings
-- https://stardewvalleywiki.com/Modding:Maps
-- https://stardewmodding.wiki.gg/wiki/Tutorial:Adding_a_New_Farm_Building
-- https://github.com/Pathoschild/StardewMods/blob/develop/ContentPatcher/docs/author-guide/action-load.md
+## Barn3.xnb inspection
 
-Important implementation details:
+The user supplied the original `Barn3.xnb`. It is an XNB v5 file with the MonoGame LZ4 compression flag (0x40). The payload was decompressed successfully in the development environment to exactly 7,493 bytes; it contains an `xTile.Pipeline.TideReader` / `tBIN10` map payload. The embedded map metadata includes `Warp`, `ProduceArea`, `AmbientLight`, `AutoFeed`, and `Trough` data. Its internal map label is `Barn1`; the game asset path remains `Maps/Barn3`.
 
-1. IndoorMap is the map asset name under Maps/; IndoorMapType must use a supported vanilla location class. Animal housing uses StardewValley.AnimalHouse.
-2. The custom map must be loaded as a unique asset, for example Maps/{{ModId}}_GrandBarn, with a Content Patcher Load change whose FromFile points to the TMX in this pack.
-3. Animal-house maps need suitable Back-layer Trough tile properties and produce zones. Barn animal doors are 2x2 tiles; verify the map's exit warp and the building's exterior AnimalDoor coordinates together.
-4. Since Stardew Valley 1.6, the hay hopper is an IndoorItems entry using (BC)99; the old map-level Feed property is deprecated.
-5. Use IndoorItemMoves to migrate existing interior items during the Deluxe Barn upgrade. Determine the source hopper/furniture coordinates from the actual vanilla Deluxe Barn map before defining moves; do not guess.
-6. Start map authoring from a verified vanilla animal-house map rather than a blank TMX, so required layers, tile data, tilesheets, and map properties are preserved. Keep vanilla game art out of this public repository; use the game's installed assets as references and only include original custom art where needed.
-7. The player's entry position is one tile north of the first warp in the interior map's warp list. Ensure the first warp and door landing are deliberate.
-8. A successful static validator and ZIP build do not prove the interior works in game. Verify map load, player entry/exit, animal pathing, trough feeding, hopper, animal capacity, upgrade item migration, and existing animal preservation in SMAPI.
+This inspection does not mean the binary map is included in the pack. Content Patcher loads the game's own `Barn3` asset through the `IndoorMap` field.
 
-## Automated packaging
+## Deliberate first-version scope
 
-.github/workflows/build.yml runs on push to main, pull requests to main, and manual dispatch. It runs python tools/validate_pack.py, creates dist/RobinExpanded.zip containing the RobinExpanded/ install folder, checks required ZIP entries and unsafe paths, and uploads the RobinExpanded-Content-Patcher-Pack Actions artifact.
+The first usable tier reuses the vanilla Barn3 interior rather than shipping a larger custom interior. This avoids distributing vanilla game assets and avoids inventing map tilesheet data. A larger bespoke interior can be a later update after its map, trough zones, warp, and item migration are authored and tested.
 
-The first successful run was 46050928904 on commit 8358969ed63a9854d9f1a4afc0c6d5879086b60d. The artifact expires after 30 days.
+## Android test checklist
 
-## Unverified values and tests
+1. Confirm SMAPI and Content Patcher load the pack without errors.
+2. Confirm Robin offers Grand Barn as an upgrade from an existing Deluxe Barn.
+3. Upgrade a disposable test-save barn; confirm the building footprint and exterior door positions.
+4. Enter and leave the interior; confirm the player warp is correct.
+5. Confirm the feed hopper is present and usable.
+6. Confirm barn animals can leave and return through the 2x2 door.
+7. Confirm 20-occupant capacity, hay storage, feeding, pregnancy, and animal preservation.
+8. Save, quit, reload, and re-check the upgraded building and its animals.
 
-- Vanilla Deluxe Barn construction data, exact interior hopper coordinate, and map-specific tile/warp data still need verification against the actual Stardew 1.6.15 game data.
-- HumanDoor, AnimalDoor, and the widened 9x4 sprite need in-game alignment testing.
-- The 9x4 footprint change on upgrade may affect placement/collision; test on a disposable save before treating it as safe.
+The static validator and ZIP workflow do not prove runtime behavior. No Android in-game test has been performed by the developer environment.

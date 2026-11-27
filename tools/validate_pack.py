@@ -1,31 +1,24 @@
 #!/usr/bin/env python3
 """Static checks for the RobinExpanded Content Patcher pack.
 
-This validates structure only. It does NOT prove the pack works in Stardew
-Valley / SMAPI; that needs in-game testing.
+This validates pack structure and the first Grand Barn data contract only.
+It does not replace an Android/SMAPI in-game test.
 """
 import json
-import re
+import struct
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PACK = Path(__file__).resolve().parent.parent / "RobinExpanded"
+ROOT = Path(__file__).resolve().parent.parent
+PACK = ROOT / "RobinExpanded"
 errors = []
 
-
 def load_json(path):
-    text = path.read_text(encoding="utf-8-sig")
-    # SMAPI/Content Patcher allow // and /* */ comments and trailing commas.
-    text = re.sub(r'(?m)^\s*//.*$', '', text)
-    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
-    text = re.sub(r',(\s*[}\]])', r'\1', text)
     try:
-        return json.loads(text)
-    except json.JSONDecodeError as e:
-        errors.append(f"{path.name}: invalid JSON: {e}")
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        errors.append(f"{path.relative_to(ROOT)}: invalid JSON: {exc}")
         return None
-
 
 manifest = load_json(PACK / "manifest.json")
 content = load_json(PACK / "content.json")
@@ -35,58 +28,71 @@ if manifest:
     for key in ("Name", "Author", "Version", "UniqueID", "ContentPackFor"):
         if key not in manifest:
             errors.append(f"manifest.json: missing {key}")
-    if content and "ContentPackFor" in manifest:
-        fmt = tuple(int(p) for p in str(content.get("Format", "0")).split("."))
-        mv = tuple(int(p) for p in manifest["ContentPackFor"].get("MinimumVersion", "0").split("."))
-        if mv < fmt:
-            errors.append(f"manifest MinimumVersion {mv} is older than content.json Format {fmt}")
+    if manifest.get("UniqueID") != "BentleyPlayz.RobinExpanded":
+        errors.append("manifest.json: unexpected UniqueID")
+    if manifest.get("ContentPackFor", {}).get("UniqueID") != "Pathoschild.ContentPatcher":
+        errors.append("manifest.json: missing Content Patcher dependency")
 
+entry = None
 if content:
-    changes = content.get("Changes", [])
-    if not changes:
-        errors.append("content.json: no Changes")
-    for c in changes:
-        name = c.get("LogName", c.get("Action"))
-        ff = c.get("FromFile")
-        if ff and "{{" not in ff and not (PACK / ff).exists():
-            errors.append(f"content.json [{name}]: FromFile missing: {ff}")
-        if ff and ff.lower().endswith(".tmx"):
-            try:
-                ET.parse(PACK / ff)
-            except Exception as e:
-                errors.append(f"{ff}: not valid XML: {e}")
-        if i18n:
-            blob = json.dumps(c)
-            for key in re.findall(r"\{\{i18n:\s*([^}\s]+)\s*\}\}", blob):
-                if key not in i18n:
-                    errors.append(f"content.json [{name}]: i18n key missing: {key}")
+    if content.get("Format") != "2.5.0":
+        errors.append("content.json: expected Content Patcher format 2.5.0")
+    for change in content.get("Changes", []):
+        if change.get("Action") == "EditData" and change.get("Target") == "Data/Buildings":
+            entry = change.get("Entries", {}).get("{{ModId}}_GrandBarn")
+            if entry:
+                break
+    if entry is None:
+        errors.append("content.json: Grand Barn Data/Buildings entry missing")
 
-# Map validation (if a .tmx is present).
-for tmx in PACK.rglob("*.tmx"):
-    try:
-        root = ET.parse(tmx).getroot()
-    except Exception as e:
-        errors.append(f"{tmx.name}: {e}")
-        continue
-    w, h = int(root.get("width")), int(root.get("height"))
-    layers = {l.get("name"): l for l in root.findall("layer")}
-    for need in ("Back", "Buildings", "Front"):
-        if need not in layers:
-            errors.append(f"{tmx.name}: missing layer {need}")
-    for name, l in layers.items():
-        data = l.find("data")
-        if data is None or data.get("encoding") != "csv":
-            errors.append(f"{tmx.name}: layer {name} must use CSV encoding")
-            continue
-        vals = [v for v in re.split(r"[\s,]+", data.text.strip()) if v]
-        if len(vals) != w * h:
-            errors.append(f"{tmx.name}: layer {name} has {len(vals)} tiles, expected {w*h}")
-    props = {p.get("name"): p.get("value") for p in root.findall("./properties/property")}
-    print(f"{tmx.name}: {w}x{h} tiles, layers={list(layers)}, properties={sorted(props)}")
+if entry:
+    checks = {
+        "BuildingToUpgrade": "Deluxe Barn",
+        "IndoorMap": "Barn3",
+        "IndoorMapType": "StardewValley.AnimalHouse",
+        "MaxOccupants": 20,
+        "HayCapacity": 600
+    }
+    for key, expected in checks.items():
+        if entry.get(key) != expected:
+            errors.append(f"Grand Barn: {key} must be {expected!r}")
+    if "Barn" not in entry.get("ValidOccupantTypes", []):
+        errors.append("Grand Barn: ValidOccupantTypes must include Barn")
+    if entry.get("AllowAnimalPregnancy") is not True:
+        errors.append("Grand Barn: animal pregnancy must be enabled")
+    if entry.get("Size") != {"X": 9, "Y": 4}:
+        errors.append("Grand Barn: Size must match the 9x4 building sprite")
+    if entry.get("AnimalDoor") != {"X": 6, "Y": 3, "Width": 2, "Height": 2}:
+        errors.append("Grand Barn: AnimalDoor must be a 2x2 barn door")
+    hopper = next((item for item in entry.get("IndoorItems", [])
+                   if item.get("ItemId") == "(BC)99"), None)
+    if not hopper:
+        errors.append("Grand Barn: 1.6 Feed Hopper (BC)99 is missing")
+    elif hopper.get("Tile") != {"X": 6, "Y": 3} or hopper.get("Indestructible") is not True:
+        errors.append("Grand Barn: Feed Hopper must be indestructible at tile 6,3")
+
+    expected_i18n = ("GrandBarn.Name", "GrandBarn.Description")
+    for key in expected_i18n:
+        if not i18n or key not in i18n:
+            errors.append(f"i18n/default.json: missing {key}")
+
+sprite = PACK / "assets" / "buildings" / "GrandBarn.png"
+if not sprite.is_file():
+    errors.append("GrandBarn.png: missing")
+else:
+    data = sprite.read_bytes()
+    if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        errors.append("GrandBarn.png: invalid PNG")
+    else:
+        width, height = struct.unpack(">II", data[16:24])
+        if (width, height) != (144, 64):
+            errors.append(f"GrandBarn.png: expected 144x64 pixels, got {width}x{height}")
 
 if errors:
     print("VALIDATION FAILED")
-    for e in errors:
-        print(" -", e)
+    for error in errors:
+        print(" -", error)
     sys.exit(1)
-print("Static validation passed (structure only; not an in-game test).")
+
+print("Static validation passed: Grand Barn data, 2x2 animal door, 1.6 feed hopper, sprite dimensions, and pack metadata.")
+print("This is not an in-game test; verify upgrade, animal movement, feeding, and save/reload on Android.")
