@@ -2,9 +2,7 @@
 
 A Stardew Valley Content Patcher pack by Bentley Playz.
 
-The first tier adds the **Grand Barn**, an upgrade from the vanilla Deluxe Barn. It uses the custom 9x4 exterior sprite and the game's vanilla Barn3 animal-house interior, supports up to 20 barn animals, enables pregnancy, and provides 600 hay capacity.
-
-The pack also defines the 1.6 feed hopper as an indestructible indoor item. It does not bundle vanilla map or tilesheet files.
+The pack adds the **Grand Barn**, an upgrade from the vanilla Deluxe Barn. It uses a custom 9x4 exterior and an expanded 35x23 barn interior based on the supplied vanilla Barn3 map. It supports up to 20 barn animals, pregnancy, and 600 hay capacity. The feed hopper is placed inside the building.
 
 ## Requirements
 
@@ -16,6 +14,10 @@ The pack also defines the 1.6 feed hopper as an indestructible indoor item. It d
 
 Extract the `RobinExpanded` folder into the game's `Mods` folder.
 
-## Current testing status
+## Map assets
 
-The repository's validator checks the pack metadata, building fields, hopper definition, and sprite dimensions. GitHub Actions packages the Content Patcher folder. Android/SMAPI in-game testing is still required before treating this as fully confirmed.
+The custom interior is packaged as `assets/maps/GrandBarn.tbin`. It references the game's existing `coopTiles` and `paths` tilesheets; those vanilla assets are not redistributed.
+
+## Testing
+
+GitHub Actions validates and packages the Content Patcher pack. Android/SMAPI in-game testing is still required before the building and interior are considered fully verified.

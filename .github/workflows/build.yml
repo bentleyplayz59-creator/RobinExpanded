@@ -25,6 +25,18 @@ jobs:
       - name: Validate Content Patcher pack
         run: python tools/validate_pack.py
 
+      - name: Expand custom map for the installable pack
+        run: |
+          python - <<'PY'
+          import zlib
+          from pathlib import Path
+          source = Path("RobinExpanded/assets/maps/GrandBarn.tbin.zlib")
+          target = source.with_suffix("")
+          target.write_bytes(zlib.decompress(source.read_bytes()))
+          source.unlink()
+          print(f"Expanded {target}: {target.stat().st_size} bytes")
+          PY
+
       - name: Create installable ZIP
         run: |
           mkdir -p dist
@@ -39,19 +51,16 @@ jobs:
           archive = Path("dist/RobinExpanded.zip")
           if not archive.is_file():
               raise SystemExit("ZIP was not created")
-
           required = {
               "RobinExpanded/manifest.json",
               "RobinExpanded/content.json",
               "RobinExpanded/i18n/default.json",
+              "RobinExpanded/assets/maps/GrandBarn.tbin",
           }
           with ZipFile(archive) as zf:
               names = set(zf.namelist())
               missing = sorted(required - names)
-              unsafe = sorted(
-                  name for name in names
-                  if name.startswith("/") or ".." in Path(name).parts
-              )
+              unsafe = sorted(name for name in names if name.startswith("/") or ".." in Path(name).parts)
               if missing:
                   raise SystemExit(f"ZIP is missing required files: {missing}")
               if unsafe:

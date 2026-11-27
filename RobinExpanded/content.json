@@ -2,10 +2,16 @@
   "Format": "2.5.0",
   "Changes": [
     {
-      "LogName": "Grand Barn texture",
+      "LogName": "Load Grand Barn exterior texture",
       "Action": "Load",
       "Target": "Mods/{{ModId}}/GrandBarn",
       "FromFile": "assets/buildings/GrandBarn.png"
+    },
+    {
+      "LogName": "Load expanded Grand Barn interior map",
+      "Action": "Load",
+      "Target": "Maps/{{ModId}}_GrandBarn",
+      "FromFile": "assets/maps/GrandBarn.tbin"
     },
     {
       "LogName": "Grand Barn building data",
@@ -19,55 +25,30 @@
           "Builder": "Robin",
           "BuildCost": 40000,
           "BuildMaterials": [
-            {
-              "ItemId": "(O)388",
-              "Amount": 600
-            },
-            {
-              "ItemId": "(O)390",
-              "Amount": 350
-            },
-            {
-              "ItemId": "(O)709",
-              "Amount": 100
-            }
+            {"ItemId": "(O)388", "Amount": 600},
+            {"ItemId": "(O)390", "Amount": 350},
+            {"ItemId": "(O)709", "Amount": 100}
           ],
           "BuildDays": 3,
           "BuildingToUpgrade": "Deluxe Barn",
-          "Size": {
-            "X": 9,
-            "Y": 4
-          },
-          "HumanDoor": {
-            "X": 1,
-            "Y": 3
-          },
-          "AnimalDoor": {
-            "X": 6,
-            "Y": 3,
-            "Width": 2,
-            "Height": 2
-          },
+          "Size": {"X": 9, "Y": 4},
+          "HumanDoor": {"X": 1, "Y": 3},
+          "AnimalDoor": {"X": 6, "Y": 3, "Width": 2, "Height": 2},
           "AnimalDoorOpenSound": "doorCreak",
           "AnimalDoorCloseSound": "doorCreakReverse",
-          "IndoorMap": "Barn3",
+          "IndoorMap": "{{ModId}}_GrandBarn",
           "IndoorMapType": "StardewValley.AnimalHouse",
           "IndoorItems": [
             {
               "Id": "{{ModId}}_GrandBarn_FeedHopper",
               "ItemId": "(BC)99",
-              "Tile": {
-                "X": 6,
-                "Y": 3
-              },
+              "Tile": {"X": 17, "Y": 3},
               "Indestructible": true,
               "ClearTile": true
             }
           ],
           "MaxOccupants": 20,
-          "ValidOccupantTypes": [
-            "Barn"
-          ],
+          "ValidOccupantTypes": ["Barn"],
           "AllowAnimalPregnancy": true,
           "HayCapacity": 600
         }

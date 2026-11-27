@@ -1,39 +1,38 @@
 # RobinExpanded development notes
 
-## First usable Grand Barn milestone
-
-The first release candidate is a Content Patcher-only upgrade from the vanilla Deluxe Barn.
+## Grand Barn custom interior milestone
 
 - Building ID: `{{ModId}}_GrandBarn`.
-- Exterior texture: original custom `GrandBarn.png`, 144x128 pixels. Its texture-sheet dimensions are distinct from the 9x4-tile building placement footprint.
-- Upgrade source: `Deluxe Barn`.
-- Interior: reuses the installed vanilla `Maps/Barn3` asset. No vanilla map or tilesheet is redistributed in this repository.
+- Exterior texture: original custom `GrandBarn.png`, 144x128 pixels; placement footprint is 9x4 tiles.
+- Upgrade source: vanilla Deluxe Barn.
+- Interior asset: `Maps/{{ModId}}_GrandBarn`, loaded from `assets/maps/GrandBarn.tbin`.
+- Custom interior: 35x23 tiles, expanded from the user-supplied vanilla `Barn3.xnb` map (25x15).
+- Preserved map layers: `Back`, `Buildings`, `Front`, and `Paths`.
+- Preserved vanilla tile properties and interior structure; extended the outer boundary around the larger room.
+- Vanilla tilesheets referenced: `coopTiles` and `paths`. They are not redistributed; Content Patcher resolves map tilesheets from the game's `Content/Maps` folder.
 - Location type: `StardewValley.AnimalHouse`.
-- Capacity: 20 occupants; `ValidOccupantTypes` includes `Barn`; pregnancy enabled.
+- Capacity: 20 barn animals; pregnancy enabled.
 - Hay capacity: 600.
-- Feed hopper: `(BC)99` at interior tile (6,3), indestructible. The same vanilla Barn3 interior is used, so no interior coordinate migration is configured.
-- Exterior animal door: 2x2 tiles, as required for barn animals.
+- Feed hopper: `(BC)99` at interior tile `(17,3)`, indestructible.
+- Exterior animal door: 2x2 tiles.
 - Construction: 40,000g, 600 wood, 350 stone, 100 hardwood, three days.
 
-## Barn3.xnb inspection
+## Source map inspection
 
-The user supplied the original `Barn3.xnb`. It is an XNB v5 file with the MonoGame LZ4 compression flag (0x40). The payload was decompressed successfully in the development environment to exactly 7,493 bytes; it contains an `xTile.Pipeline.TideReader` / `tBIN10` map payload. The embedded map metadata includes `Warp`, `ProduceArea`, `AmbientLight`, `AutoFeed`, and `Trough` data. Its internal map label is `Barn1`; the game asset path remains `Maps/Barn3`.
+The supplied `Barn3.xnb` is an XNB v5 asset containing a MonoGame LZ4-compressed `tBIN10` map payload. The map was decoded, parsed, and expanded into a raw `.tbin` asset. The source map uses the `coopTiles` and `paths` tilesheets. The repository stores a zlib-compressed copy to keep the source compact; GitHub Actions expands it to `GrandBarn.tbin` in the installable ZIP.
 
-This inspection does not mean the binary map is included in the pack. Content Patcher loads the game's own `Barn3` asset through the `IndoorMap` field.
-
-## Deliberate first-version scope
-
-The first usable tier reuses the vanilla Barn3 interior rather than shipping a larger custom interior. This avoids distributing vanilla game assets and avoids inventing map tilesheet data. A larger bespoke interior can be a later update after its map, trough zones, warp, and item migration are authored and tested.
+No vanilla map or tilesheet images are included in the mod.
 
 ## Android test checklist
 
 1. Confirm SMAPI and Content Patcher load the pack without errors.
-2. Confirm Robin offers Grand Barn as an upgrade from an existing Deluxe Barn.
-3. Upgrade a disposable test-save barn; confirm the building footprint and exterior door positions.
-4. Enter and leave the interior; confirm the player warp is correct.
-5. Confirm the feed hopper is present and usable.
-6. Confirm barn animals can leave and return through the 2x2 door.
-7. Confirm 20-occupant capacity, hay storage, feeding, pregnancy, and animal preservation.
-8. Save, quit, reload, and re-check the upgraded building and its animals.
+2. Confirm Robin offers Grand Barn as an upgrade from a Deluxe Barn.
+3. Upgrade a disposable test-save barn; confirm the 9x4 footprint and exterior doors.
+4. Enter the building and confirm the expanded 35x23 interior renders correctly.
+5. Confirm the player exit warp returns to the Farm.
+6. Confirm the feed hopper appears at `(17,3)` and is usable.
+7. Confirm animals can move through the barn and access troughs.
+8. Confirm 20-animal capacity, hay storage, feeding, and pregnancy.
+9. Save, quit, reload, and re-check the building and animals.
 
-The static validator and ZIP workflow do not prove runtime behavior. No Android in-game test has been performed by the developer environment.
+Static validation and GitHub Actions packaging do not prove runtime behavior. Android in-game testing is still required.
