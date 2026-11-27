@@ -1,17 +1,21 @@
 {
-  "Format": "2.0.0",
+  "Format": "2.5.0",
   "Changes": [
     {
-      // PLACEHOLDER (alpha step 1): reuses the vanilla Deluxe Barn texture and interior,
-      // same footprint. Values here are UNVERIFIED in-game; see NOTES.md.
+      "LogName": "Grand Barn texture",
+      "Action": "Load",
+      "Target": "Mods/{{ModId}}/GrandBarn",
+      "FromFile": "assets/buildings/GrandBarn.png"
+    },
+    {
+      "LogName": "Grand Barn building data",
       "Action": "EditData",
       "Target": "Data/Buildings",
       "Entries": {
         "{{ModId}}_GrandBarn": {
-          "Name": "{{i18n: building.grandbarn.name}}",
-          "Description": "{{i18n: building.grandbarn.description}}",
-          "Texture": "Buildings/Deluxe Barn",
-          "BuildingToUpgrade": "Deluxe Barn",
+          "Name": "{{i18n: GrandBarn.Name}}",
+          "Description": "{{i18n: GrandBarn.Description}}",
+          "Texture": "Mods/{{ModId}}/GrandBarn",
           "Builder": "Robin",
           "BuildCost": 40000,
           "BuildMaterials": [
@@ -19,12 +23,19 @@
             { "ItemId": "(O)390", "Amount": 350 },
             { "ItemId": "(O)709", "Amount": 100 }
           ],
-          "BuildDays": 2,
-          "Size": { "X": 7, "Y": 4 },
+          "BuildDays": 3,
+          "BuildingToUpgrade": "Deluxe Barn",
+          "Size": { "X": 9, "Y": 4 },
+          "HumanDoor": { "X": 1, "Y": 3 },
+          "AnimalDoor": { "X": 6, "Y": 3, "Width": 2, "Height": 1 },
+          "AnimalDoorOpenSound": "doorCreak",
+          "AnimalDoorCloseSound": "doorCreakReverse",
           "IndoorMap": "Barn3",
           "IndoorMapType": "StardewValley.AnimalHouse",
           "MaxOccupants": 20,
-          "ValidOccupantTypes": [ "Barn" ]
+          "ValidOccupantTypes": [ "Barn" ],
+          "AllowAnimalPregnancy": true,
+          "HayCapacity": 600
         }
       }
     }
