@@ -37,43 +37,36 @@ jobs:
           print(f"Expanded {target}: {target.stat().st_size} bytes")
           PY
 
-      - name: Create installable ZIP
-        run: |
-          mkdir -p dist
-          zip -qr dist/RobinExpanded.zip RobinExpanded
-
-      - name: Verify ZIP contents
+      - name: Verify installable pack folder
         run: |
           python - <<'PY'
           from pathlib import Path
-          from zipfile import ZipFile
 
-          archive = Path("dist/RobinExpanded.zip")
-          if not archive.is_file():
-              raise SystemExit("ZIP was not created")
+          pack = Path("RobinExpanded")
           required = {
-              "RobinExpanded/manifest.json",
-              "RobinExpanded/content.json",
-              "RobinExpanded/i18n/default.json",
-              "RobinExpanded/assets/maps/GrandBarn.tbin",
+              "manifest.json",
+              "content.json",
+              "i18n/default.json",
+              "assets/maps/GrandBarn.tbin",
           }
-          with ZipFile(archive) as zf:
-              names = set(zf.namelist())
-              missing = sorted(required - names)
-              unsafe = sorted(name for name in names if name.startswith("/") or ".." in Path(name).parts)
-              if missing:
-                  raise SystemExit(f"ZIP is missing required files: {missing}")
-              if unsafe:
-                  raise SystemExit(f"ZIP contains unsafe paths: {unsafe}")
-              print(f"Verified {len(names)} ZIP entries:")
-              for name in sorted(names):
-                  print(name)
+          if not pack.is_dir():
+              raise SystemExit("Installable pack folder is missing")
+          present = {p.relative_to(pack).as_posix() for p in pack.rglob("*") if p.is_file()}
+          missing = sorted(required - present)
+          if missing:
+              raise SystemExit(f"Pack is missing required files: {missing}")
+          unsafe = sorted(name for name in present if name.startswith("/") or ".." in Path(name).parts)
+          if unsafe:
+              raise SystemExit(f"Pack contains unsafe paths: {unsafe}")
+          print(f"Verified {len(present)} installable pack files:")
+          for name in sorted(present):
+              print(name)
           PY
 
-      - name: Upload installable ZIP
+      - name: Upload installable pack files
         uses: actions/upload-artifact@v4
         with:
           name: RobinExpanded-Content-Patcher-Pack
-          path: dist/RobinExpanded.zip
+          path: RobinExpanded/
           if-no-files-found: error
           retention-days: 30
