@@ -1,0 +1,6 @@
+# Vanilla game art / unpacked game files must never be committed
+source/
+*.xnb
+bin/
+obj/
+_releases/
