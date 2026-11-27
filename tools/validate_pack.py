@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Static validation for the RobinExpanded Content Patcher pack."""
+import io
 import json
 import struct
 import sys
@@ -16,6 +17,117 @@ def load_json(path):
     except Exception as exc:
         errors.append(f"{path.relative_to(ROOT)}: invalid JSON: {exc}")
         return None
+
+
+def read_tbin_map(data):
+    if not data.startswith(b"tBIN10"):
+        raise ValueError("invalid tBIN10 signature")
+    stream = io.BytesIO(data[6:])
+    def i32():
+        raw = stream.read(4)
+        if len(raw) != 4:
+            raise ValueError("unexpected end of tBIN data")
+        return struct.unpack("<i", raw)[0]
+    def u8():
+        raw = stream.read(1)
+        if len(raw) != 1:
+            raise ValueError("unexpected end of tBIN data")
+        return raw[0]
+    def string():
+        length = i32()
+        if length < 0 or length > 1000000:
+            raise ValueError(f"invalid string length: {length}")
+        raw = stream.read(length)
+        if len(raw) != length:
+            raise ValueError("unexpected end of tBIN string")
+        return raw.decode("utf-8")
+    def properties():
+        result = {}
+        for _ in range(i32()):
+            key = string()
+            kind = u8()
+            if kind == 0:
+                value = bool(u8())
+            elif kind == 1:
+                value = i32()
+            elif kind == 2:
+                raw = stream.read(4)
+                if len(raw) != 4:
+                    raise ValueError("unexpected end of tBIN float")
+                value = struct.unpack("<f", raw)[0]
+            elif kind == 3:
+                value = string()
+            else:
+                raise ValueError(f"invalid tBIN property type: {kind}")
+            result[key] = value
+        return result
+    def vec2():
+        return (i32(), i32())
+    map_id = string()
+    description = string()
+    map_properties = properties()
+    sheets = {}
+    for _ in range(i32()):
+        sheet_id = string()
+        _sheet_desc = string()
+        image = string()
+        sheet_size = vec2()
+        tile_size = vec2()
+        _margin = vec2()
+        _spacing = vec2()
+        _sheet_props = properties()
+        sheets[sheet_id] = (image, sheet_size, tile_size)
+    layers = {}
+    for _ in range(i32()):
+        layer_id = string()
+        _visible = bool(u8())
+        _layer_desc = string()
+        size = vec2()
+        _tile_size = vec2()
+        _layer_props = properties()
+        width, height = size
+        rows = []
+        current_sheet = ""
+        for _y in range(height):
+            row = []
+            x = 0
+            while x < width:
+                tag = chr(u8())
+                if tag == "N":
+                    count = i32()
+                    if count < 1 or x + count > width:
+                        raise ValueError(f"invalid null run in {layer_id}")
+                    row.extend([None] * count)
+                    x += count
+                elif tag == "T":
+                    current_sheet = string()
+                elif tag == "S":
+                    index = i32()
+                    blend = u8()
+                    tile_props = properties()
+                    row.append((current_sheet, index, blend, tile_props))
+                    x += 1
+                elif tag == "A":
+                    _interval = i32()
+                    frames = []
+                    for _frame in range(i32()):
+                        frame_tag = chr(u8())
+                        if frame_tag == "T":
+                            current_sheet = string()
+                        elif frame_tag == "S":
+                            frames.append((current_sheet, i32(), u8(), properties()))
+                        else:
+                            raise ValueError(f"invalid animated tile tag: {frame_tag}")
+                    _animation_props = properties()
+                    row.append(("ANIM", frames))
+                    x += 1
+                else:
+                    raise ValueError(f"invalid tile tag: {tag}")
+            rows.append(row)
+        layers[layer_id] = {"size": size, "cells": rows}
+    if stream.read(1):
+        raise ValueError("unexpected trailing tBIN data")
+    return map_id, map_properties, sheets, layers
 
 manifest = load_json(PACK / "manifest.json")
 content = load_json(PACK / "content.json")
@@ -92,6 +204,56 @@ try:
                    b"17 23 Farm 14 11", b"6 5 23 16"):
         if marker not in map_data:
             errors.append(f"GrandBarn map: missing marker {marker!r}")
+
+    map_id, map_props, sheets, layers = read_tbin_map(map_data)
+    if map_id != "GrandBarn":
+        errors.append(f"GrandBarn map: expected ID GrandBarn, got {map_id!r}")
+    if map_props.get("Warp") != "17 23 Farm 14 11":
+        errors.append("GrandBarn map: warp must lead from 17,23 to Farm 14,11")
+    if map_props.get("ProduceArea") != "6 5 23 16":
+        errors.append("GrandBarn map: ProduceArea must be 6 5 23 16")
+    expected_sheets = {
+        "barn": ("coopTiles", (4, 19), (16, 16)),
+        "p": ("paths", (4, 6), (16, 16)),
+    }
+    for sheet_id, expected in expected_sheets.items():
+        if sheets.get(sheet_id) != expected:
+            errors.append(f"GrandBarn map: unexpected tilesheet metadata for {sheet_id!r}")
+    if set(layers) != {"Back", "Buildings", "Front", "Paths"}:
+        errors.append("GrandBarn map: expected Back, Buildings, Front, and Paths layers")
+    for layer_id, layer in layers.items():
+        if layer["size"] != (35, 23):
+            errors.append(f"GrandBarn map: {layer_id} layer must be 35x23")
+        for y, row in enumerate(layer["cells"]):
+            for x, tile in enumerate(row):
+                if tile is None or tile[0] == "ANIM":
+                    continue
+                sheet_id, index = tile[0], tile[1]
+                if sheet_id not in sheets:
+                    errors.append(f"GrandBarn map: unknown tilesheet {sheet_id!r} at {layer_id} {x},{y}")
+                elif index < 0 or index >= sheets[sheet_id][1][0] * sheets[sheet_id][1][1]:
+                    errors.append(f"GrandBarn map: invalid tile index {index} at {layer_id} {x},{y}")
+    buildings = layers.get("Buildings", {}).get("cells", [])
+    front = layers.get("Front", {}).get("cells", [])
+    paths = layers.get("Paths", {}).get("cells", [])
+    if len(buildings) > 22 and len(front) > 22 and len(paths) > 22:
+        expected_buildings = {16: ("barn", 4), 17: None, 18: ("barn", 6)}
+        expected_front = {16: ("barn", 8), 17: ("barn", 9), 18: ("barn", 10)}
+        for x, expected in expected_buildings.items():
+            actual = buildings[22][x]
+            actual = None if actual is None else actual[:2]
+            if actual != expected:
+                errors.append(f"GrandBarn map: doorway Buildings tile at {x},22 must be {expected!r}")
+        for x, expected in expected_front.items():
+            actual = front[22][x]
+            actual = None if actual is None else actual[:2]
+            if actual != expected:
+                errors.append(f"GrandBarn map: doorway Front tile at {x},22 must be {expected!r}")
+        path_tile = paths[22][17]
+        if path_tile is None or path_tile[:2] != ("p", 8):
+            errors.append("GrandBarn map: exit threshold path tile must be p:8 at 17,22")
+    else:
+        errors.append("GrandBarn map: doorway layers are missing required rows")
 except Exception as exc:
     errors.append(f"GrandBarn map: missing or invalid compressed map: {exc}")
 
