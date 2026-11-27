@@ -71,8 +71,7 @@ if entry:
     elif hopper.get("Tile") != {"X": 6, "Y": 3} or hopper.get("Indestructible") is not True:
         errors.append("Grand Barn: Feed Hopper must be indestructible at tile 6,3")
 
-    expected_i18n = ("GrandBarn.Name", "GrandBarn.Description")
-    for key in expected_i18n:
+    for key in ("GrandBarn.Name", "GrandBarn.Description"):
         if not i18n or key not in i18n:
             errors.append(f"i18n/default.json: missing {key}")
 
@@ -81,7 +80,7 @@ if not sprite.is_file():
     errors.append("GrandBarn.png: missing")
 else:
     data = sprite.read_bytes()
-    if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+    if len(data) < 24 or data[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)):
         errors.append("GrandBarn.png: invalid PNG")
     else:
         width, height = struct.unpack(">II", data[16:24])
