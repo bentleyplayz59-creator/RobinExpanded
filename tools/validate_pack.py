@@ -61,7 +61,7 @@ if entry:
     if entry.get("AllowAnimalPregnancy") is not True:
         errors.append("Grand Barn: animal pregnancy must be enabled")
     if entry.get("Size") != {"X": 9, "Y": 4}:
-        errors.append("Grand Barn: Size must match the 9x4 building sprite")
+        errors.append("Grand Barn: placement footprint must be 9x4 tiles")
     if entry.get("AnimalDoor") != {"X": 6, "Y": 3, "Width": 2, "Height": 2}:
         errors.append("Grand Barn: AnimalDoor must be a 2x2 barn door")
     hopper = next((item for item in entry.get("IndoorItems", [])
@@ -84,8 +84,8 @@ else:
         errors.append("GrandBarn.png: invalid PNG")
     else:
         width, height = struct.unpack(">II", data[16:24])
-        if (width, height) != (144, 64):
-            errors.append(f"GrandBarn.png: expected 144x64 pixels, got {width}x{height}")
+        if (width, height) != (144, 128):
+            errors.append(f"GrandBarn.png: expected 144x128 texture, got {width}x{height}")
 
 if errors:
     print("VALIDATION FAILED")
@@ -94,4 +94,5 @@ if errors:
     sys.exit(1)
 
 print("Static validation passed: Grand Barn data, 2x2 animal door, 1.6 feed hopper, sprite dimensions, and pack metadata.")
+print("The 144x128 sprite sheet is separate from the 9x4 placement footprint.")
 print("This is not an in-game test; verify upgrade, animal movement, feeding, and save/reload on Android.")

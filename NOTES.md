@@ -5,7 +5,7 @@
 The first release candidate is a Content Patcher-only upgrade from the vanilla Deluxe Barn.
 
 - Building ID: `{{ModId}}_GrandBarn`.
-- Exterior: original custom `GrandBarn.png`, 144x64 pixels, matching the 9x4 tile footprint.
+- Exterior texture: original custom `GrandBarn.png`, 144x128 pixels. Its texture-sheet dimensions are distinct from the 9x4-tile building placement footprint.
 - Upgrade source: `Deluxe Barn`.
 - Interior: reuses the installed vanilla `Maps/Barn3` asset. No vanilla map or tilesheet is redistributed in this repository.
 - Location type: `StardewValley.AnimalHouse`.
