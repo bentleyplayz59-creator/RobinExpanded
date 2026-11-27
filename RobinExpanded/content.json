@@ -1,0 +1,32 @@
+{
+  "Format": "2.0.0",
+  "Changes": [
+    {
+      // PLACEHOLDER (alpha step 1): reuses the vanilla Deluxe Barn texture and interior,
+      // same footprint. Values here are UNVERIFIED in-game; see NOTES.md.
+      "Action": "EditData",
+      "Target": "Data/Buildings",
+      "Entries": {
+        "{{ModId}}_GrandBarn": {
+          "Name": "{{i18n: building.grandbarn.name}}",
+          "Description": "{{i18n: building.grandbarn.description}}",
+          "Texture": "Buildings/Deluxe Barn",
+          "BuildingToUpgrade": "Deluxe Barn",
+          "Builder": "Robin",
+          "BuildCost": 40000,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 600 },
+            { "ItemId": "(O)390", "Amount": 350 },
+            { "ItemId": "(O)709", "Amount": 100 }
+          ],
+          "BuildDays": 2,
+          "Size": { "X": 7, "Y": 4 },
+          "IndoorMap": "Barn3",
+          "IndoorMapType": "StardewValley.AnimalHouse",
+          "MaxOccupants": 20,
+          "ValidOccupantTypes": [ "Barn" ]
+        }
+      }
+    }
+  ]
+}
