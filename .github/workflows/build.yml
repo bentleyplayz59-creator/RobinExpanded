@@ -1,0 +1,70 @@
+name: Validate and package Content Patcher pack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Content Patcher pack
+        run: python tools/validate_pack.py
+
+      - name: Create installable ZIP
+        run: |
+          mkdir -p dist
+          zip -qr dist/RobinExpanded.zip RobinExpanded
+
+      - name: Verify ZIP contents
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("dist/RobinExpanded.zip")
+          if not archive.is_file():
+              raise SystemExit("ZIP was not created")
+
+          required = {
+              "RobinExpanded/manifest.json",
+              "RobinExpanded/content.json",
+              "RobinExpanded/i18n/default.json",
+          }
+          with ZipFile(archive) as zf:
+              names = set(zf.namelist())
+              missing = sorted(required - names)
+              unsafe = sorted(
+                  name for name in names
+                  if name.startswith("/") or ".." in Path(name).parts
+              )
+              if missing:
+                  raise SystemExit(f"ZIP is missing required files: {missing}")
+              if unsafe:
+                  raise SystemExit(f"ZIP contains unsafe paths: {unsafe}")
+              print(f"Verified {len(names)} ZIP entries:")
+              for name in sorted(names):
+                  print(name)
+          PY
+
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: RobinExpanded-Content-Patcher-Pack
+          path: dist/RobinExpanded.zip
+          if-no-files-found: error
+          retention-days: 30
