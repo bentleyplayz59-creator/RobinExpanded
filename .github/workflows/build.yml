@@ -98,6 +98,13 @@ jobs:
           unzip -q "$ZIP" -d _actions_artifact
           test -f _actions_artifact/RobinExpanded/RobinExpanded.dll
           test -f _actions_artifact/RobinExpanded/manifest.json
+          test -f _actions_artifact/RobinExpanded/content.json
+          test -d _actions_artifact/RobinExpanded/assets
+          TOP_LEVEL="$(find _actions_artifact -mindepth 1 -maxdepth 1 -printf '%f\\n' | sort)"
+          if [ "$TOP_LEVEL" != "RobinExpanded" ]; then
+            echo "::error::Actions artifact must contain exactly one top-level RobinExpanded folder; found: $TOP_LEVEL"
+            exit 1
+          fi
           if find _actions_artifact -type f -name '*.zip' | grep -q .; then
             echo "::error::Nested ZIP found in staged Actions artifact"
             exit 1
@@ -109,6 +116,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: RobinExpanded-Integrated-SMAPI-Mod
-          path: _actions_artifact/RobinExpanded/**
+          path: _actions_artifact/
           if-no-files-found: error
           retention-days: 30
