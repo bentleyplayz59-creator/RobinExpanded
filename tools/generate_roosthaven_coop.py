@@ -137,7 +137,7 @@ def generate_map():
     back=m["layers"]["Back"]
     for y in range(3):
         for x in range(23):
-            if back["rows"][y][x] is None and x>=13:
+            if back["rows"][y][x] is None and 0<x<22:
                 back["rows"][y][x]=json.loads(json.dumps(floor_tile))
 
     # Preserve the vanilla hay-stack artwork, but relocate it to the lower
