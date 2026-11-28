@@ -131,6 +131,12 @@ def generate_map():
         if tile is not None and tile.get("sheet")=="Coop" and tile.get("index")==12
     )
     floor_tile=json.loads(json.dumps(floor_template))
+    hay_scatter=next(
+        tile for row in m["layers"]["Back"]["rows"] for tile in row
+        if tile is not None and tile.get("sheet")=="Coop" and tile.get("index")==54
+    )
+    hay_scatter=json.loads(json.dumps(hay_scatter))
+    wall_tile={"sheet":"Coop","index":48,"blend":0,"props":{}}
 
     # Fill the unused upper-right corner with the same vanilla wooden floor
     # tile used by the original Coop, eliminating the black void.
@@ -169,25 +175,34 @@ def generate_map():
         layer["rows"]=old[:9]+added+old[9:]
         layer["size"]=[23,23]
 
-    # Place the original hay artwork at the bottom-right without crossing
-    # the map boundary; row 22 remains the bottom wall/door threshold.
+    # Keep the original hay-stack artwork in the lower-right area.
     for offset,row in enumerate(hay):
         back["rows"][19+offset][14:23]=row
 
-    # Move the original one-tile doorway from x=2 to the room centre (x=11).
-    # Keep the vanilla jamb/frame tiles and move the matching path threshold.
-    for layer_name,left_index,right_index in (("Buildings",4,6),("Front",8,7)):
-        rows=m["layers"][layer_name]["rows"]
-        bottom=rows[22]
+    # Scatter the vanilla hay-floor tuft tile through the expanded floor,
+    # so hay is present throughout the new room rather than only in one pile.
+    for y in range(9,22):
+        for x in range(2,21):
+            if (x*7 + y*5) % 13 == 0 and not (9 <= x <= 13 and y >= 19):
+                back["rows"][y][x]=json.loads(json.dumps(hay_scatter))
+
+    # Close the former bottom-left entrance completely. Rebuild a continuous
+    # vanilla bottom wall, then place the three-tile centered doorway.
+    # The player doorway remains distinct from the animal door on the exterior.
+    for layer_name in ("Buildings","Front"):
+        bottom=m["layers"][layer_name]["rows"][22]
         left_frame=json.loads(json.dumps(bottom[1]))
         right_frame=json.loads(json.dumps(bottom[3]))
-        bottom[1]=None
-        bottom[2]=None
-        bottom[3]=None
+        for x in range(1,22):
+            bottom[x]=json.loads(json.dumps(wall_tile))
         bottom[10]=left_frame
         bottom[11]=None
         bottom[12]=right_frame
-    back["rows"][22][8]=json.loads(json.dumps(floor_tile))
+
+    # Fill the full interior floor to the bottom wall; only the centered
+    # doorway threshold is exposed through the wall.
+    for x in range(1,22):
+        back["rows"][22][x]=json.loads(json.dumps(floor_tile))
     path_row=m["layers"]["Paths"]["rows"][22]
     old_path=path_row[2]
     path_row[2]=None
