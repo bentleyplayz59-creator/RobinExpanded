@@ -436,6 +436,7 @@ if errors:
     print("VALIDATION FAILED")
     for error in errors:
         print(" -", error)
+        print(f"::error::{error}", flush=True)
     sys.exit(1)
 
 print("Static validation passed: Grand Barn and Roosthaven Coop data, maps, vanilla references, exterior sprites, animal doors, incubator, and feed hopper.")
