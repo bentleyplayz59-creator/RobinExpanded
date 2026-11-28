@@ -122,30 +122,76 @@ def generate_map():
     if m["id"]!="Coop" or any(x["size"]!=[23,10] for x in m["layers"].values()):
         raise ValueError("expected vanilla 23x10 Coop3 reference")
     m["id"]="RoosthavenCoop"
-    m["props"]["Warp"]="4 22 Farm 21 11"
+    # The bottom doorway is centered in the expanded 23-tile room.
+    m["props"]["Warp"]="11 22 Farm 21 11"
     m["props"]["ProduceArea"]="2 4 19 18"
+
+    floor_template=next(
+        tile for tile in m["layers"]["Back"]["rows"][9]
+        if tile is not None and tile.get("sheet")=="Coop" and tile.get("index")==12
+    )
+    floor_tile=json.loads(json.dumps(floor_template))
+
+    # Fill the unused upper-right corner with the same vanilla wooden floor
+    # tile used by the original Coop, eliminating the black void.
+    back=m["layers"]["Back"]
+    for y in range(3):
+        for x in range(23):
+            if back["rows"][y][x] is None and x>=13:
+                back["rows"][y][x]=json.loads(json.dumps(floor_tile))
+
+    # Preserve the vanilla hay-stack artwork, but relocate it to the lower
+    # right of the expanded room. It must remain within rows 19-21.
+    hay=[row[14:23] for row in back["rows"][6:9]]
+    if not any(tile is not None for row in hay for tile in row):
+        raise ValueError("couldn't find the vanilla hay stack in Coop3 Back layer")
+    for y in range(6,9):
+        back["rows"][y][14:23]=[None]*9
+
     for name,layer in m["layers"].items():
         old=layer["rows"]
-        # Move the original hay stack down into the new lower end of the room.
-        # In Coop3, its tiles occupy Back-layer columns 14-22 on rows 6-8.
-        hay=None
-        if name=="Back":
-            hay=[row[14:23] for row in old[6:9]]
-            if not any(tile is not None for row in hay for tile in row):
-                raise ValueError("couldn't find the vanilla hay stack in Coop3 Back layer")
-            for y in range(6,9):
-                old[y][14:23]=[None]*9
         added=[]
         for _ in range(13):
-            if name=="Back": added.append(json.loads(json.dumps(old[9])))
+            if name=="Back":
+                # Continue the wooden floor, not the stray decorative tile
+                # at x=8 which caused a repeating vertical hay-like column.
+                row=json.loads(json.dumps(old[9]))
+                row[8]=json.loads(json.dumps(floor_tile))
+                added.append(row)
             elif name in ("Buildings","Front"):
-                row=[None]*23; row[0]=old[4][0]; row[22]=old[4][22]; added.append(row)
-            else: added.append([None]*23)
+                # Extend the plain vanilla side-wall edge tiles down both sides.
+                row=[None]*23
+                row[0]=json.loads(json.dumps(old[7][0]))
+                row[22]=json.loads(json.dumps(old[7][22]))
+                added.append(row)
+            else:
+                added.append([None]*23)
         layer["rows"]=old[:9]+added+old[9:]
-        if hay is not None:
-            for offset,row in enumerate(hay):
-                layer["rows"][19+offset][14:23]=row
         layer["size"]=[23,23]
+
+    # Place the original hay artwork at the bottom-right without crossing
+    # the map boundary; row 22 remains the bottom wall/door threshold.
+    for offset,row in enumerate(hay):
+        back["rows"][19+offset][14:23]=row
+
+    # Move the original one-tile doorway from x=2 to the room centre (x=11).
+    # Keep the vanilla jamb/frame tiles and move the matching path threshold.
+    for layer_name,left_index,right_index in (("Buildings",4,6),("Front",8,7)):
+        rows=m["layers"][layer_name]["rows"]
+        bottom=rows[22]
+        left_frame=json.loads(json.dumps(bottom[1]))
+        right_frame=json.loads(json.dumps(bottom[3]))
+        bottom[1]=None
+        bottom[2]=json.loads(json.dumps(floor_tile)) if layer_name=="Buildings" else None
+        bottom[3]=None
+        bottom[10]=left_frame
+        bottom[11]=None
+        bottom[12]=right_frame
+    path_row=m["layers"]["Paths"]["rows"][22]
+    old_path=path_row[2]
+    path_row[2]=None
+    path_row[11]=old_path
+
     raw=write_map(m)
     check=read_map(raw)
     if check["id"]!="RoosthavenCoop" or any(x["size"]!=[23,23] for x in check["layers"].values()):
@@ -153,8 +199,8 @@ def generate_map():
     target=PACK/"assets/maps/RoosthavenCoop.tbin.zlib"
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_bytes(zlib.compress(raw,9))
-    print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes")
-
+    print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes; 23x23 continuous Coop room, centered doorway, hay inside bounds")
+ 
 def generate_sprite():
     """Extend the genuine vanilla Coop texture to the Grand Barn's 9-tile width."""
     try:
