@@ -248,8 +248,13 @@ def generate_sprite():
         # 16x16 positions; BuildingData draws these from y=112.
         result=Image.new("RGBA",(144,128),(0,0,0,0))
         result.alpha_composite(enlarged,(0,0))
-        door_frames=original.crop((0,112,32,128)).convert("RGBA")
-        result.alpha_composite(door_frames,(0,112))
+        # The enlarged building's animal-door opening is 1.5 vanilla tiles
+        # wide. Scale each vanilla closed/open frame to 24px so both states
+        # fill the entire opening instead of leaving a visible uncovered strip.
+        closed_frame=original.crop((0,112,16,128)).convert("RGBA").resize((24,16),Image.Resampling.NEAREST)
+        open_frame=original.crop((16,112,32,128)).convert("RGBA").resize((24,16),Image.Resampling.NEAREST)
+        result.alpha_composite(closed_frame,(0,112))
+        result.alpha_composite(open_frame,(24,112))
 
     target=PACK/"assets/buildings/RoosthavenCoop.png"
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -262,8 +267,10 @@ def generate_sprite():
         expected=building.resize((144,112),Image.Resampling.NEAREST)
         if check.convert("RGBA").crop((0,0,144,112)).tobytes() != expected.tobytes():
             raise ValueError("generated Coop exterior differs from the scaled vanilla source")
-        if check.convert("RGBA").crop((0,112,32,128)).tobytes() != door_frames.tobytes():
-            raise ValueError("vanilla Coop animal-door frames were not preserved")
+        if check.convert("RGBA").crop((0,112,24,128)).tobytes() != closed_frame.tobytes():
+            raise ValueError("scaled vanilla Coop closed animal-door frame is incorrect")
+        if check.convert("RGBA").crop((24,112,48,128)).tobytes() != open_frame.tobytes():
+            raise ValueError("scaled vanilla Coop open animal-door frame is incorrect")
     print(f"Generated {target.relative_to(ROOT)} from original vanilla Coop.png: 96x112 -> 144x112 (nearest-neighbour), original door frames preserved")
 
 if __name__=="__main__":
