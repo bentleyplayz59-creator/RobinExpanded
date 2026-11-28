@@ -251,7 +251,6 @@ namespace RobinExpanded
                 "Robin Expanded diagnostics\n" +
                 $"Generated: {generatedAt}\n" +
                 $"Trigger: {trigger}\n" +
-                $"Game: {Constants.GameVersion}\n" +
                 $"SMAPI: {Constants.ApiVersion}\n" +
                 $"Save loaded: {Context.IsWorldReady}\n" +
                 $"Save folder: {saveName ?? "(none)"}\n" +
@@ -266,7 +265,6 @@ namespace RobinExpanded
                 {
                     generatedAt,
                     trigger,
-                    gameVersion = Constants.GameVersion,
                     smapiVersion = Constants.ApiVersion,
                     saveLoaded = Context.IsWorldReady,
                     saveFolder = saveName,
