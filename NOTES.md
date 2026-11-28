@@ -13,7 +13,9 @@
 - Location type: `StardewValley.AnimalHouse`.
 - Capacity: 20 barn animals; pregnancy enabled.
 - Hay capacity: 600.
-- Feed hopper: `(BC)99` at interior tile `(17,3)`, indestructible.
+- Feed hopper: `(BC)99` at accessible floor tile `(10,18)`, indestructible and functional for hay storage/animal feeding.
+- Lower feeding trough/bar moved to row 21, directly above the bottom doorway threshold.
+- Lower hay patches extended downward through rows 1720; doorway and warp row remain unchanged.
 - Exterior animal door: 2x2 tiles.
 - Construction: 40,000g, 600 wood, 350 stone, 100 hardwood, three days.
 
