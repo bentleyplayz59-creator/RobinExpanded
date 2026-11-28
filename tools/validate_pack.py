@@ -440,7 +440,7 @@ try:
     coop_data=zlib.decompress((PACK/"assets"/"maps"/"RoosthavenCoop.tbin.zlib").read_bytes())
     coop_id,coop_props,coop_sheets,coop_layers=read_tbin_map(coop_data)
     if coop_id!="RoosthavenCoop": errors.append("Roosthaven Coop map: incorrect map ID")
-    if coop_props.get("Warp")!="11 22 Farm 21 11": errors.append("Roosthaven Coop map: centered bottom exit warp is misaligned")
+    if coop_props.get("Warp")!="2 23 Farm 21 11": errors.append("Roosthaven Coop map: bottom-left exit warp must align with exterior HumanDoor (2,3)")
     if coop_props.get("ProduceArea")!="2 4 19 18": errors.append("Roosthaven Coop map: expanded produce area missing")
     if set(coop_layers)!={"Back","Buildings","Front","Paths"}: errors.append("Roosthaven Coop map: expected four vanilla layers")
     for lid,layer in coop_layers.items():
@@ -456,42 +456,55 @@ try:
                 break
         if any(back_cells[y][8] is not None and back_cells[y][8][0]=="Coop" and back_cells[y][8][1]==21 for y in range(9,22)):
             errors.append("Roosthaven Coop map: stray repeated decorative tile remains in the lower floor")
-    for y in range(9,22):
+    for y in range(6,23):
         for lid in ("Buildings","Front"):
             row=coop_layers[lid]["cells"][y]
             if row[0] is None or row[22] is None:
                 errors.append(f"Roosthaven Coop map: {lid} side wall missing at row {y}")
                 break
-    if all(name in coop_layers for name in ("Buildings","Front","Paths")):
+    if all(name in coop_layers for name in ("Back","Buildings","Front","Paths")):
+        source_map=read_tbin_map((ROOT/"References"/"Coop3.tbin").read_bytes())
+        source_layers=source_map[3]
+        # The original vanilla bottom wall is retained, shifted down by 13 rows.
+        if coop_layers["Front"]["cells"][21] != source_layers["Front"]["cells"][8]:
+            errors.append("Roosthaven Coop map: vanilla Front bottom-wall edge must be preserved at row 21")
+        if coop_layers["Front"]["cells"][22] != source_layers["Front"]["cells"][9]:
+            errors.append("Roosthaven Coop map: vanilla Front bottom wall/door notch must be preserved at row 22")
+        if coop_layers["Buildings"]["cells"][22] != source_layers["Buildings"]["cells"][9]:
+            errors.append("Roosthaven Coop map: vanilla Buildings bottom wall/door notch must be preserved at row 22")
         for lid in ("Buildings","Front"):
-            row=coop_layers[lid]["cells"][22]
-            if row[11] is not None:
-                errors.append(f"Roosthaven Coop map: centered bottom doorway is blocked on {lid}")
-            for x in list(range(1,10))+list(range(13,22)):
-                if row[x] is None or row[x][0]!="Coop" or row[x][1]!=48:
-                    errors.append(f"Roosthaven Coop map: bottom wall gap at {lid} ({x},22)")
-                    break
-        threshold=coop_layers["Paths"]["cells"][22][11]
+            if coop_layers[lid]["cells"][22][2] is not None:
+                errors.append(f"Roosthaven Coop map: vanilla bottom-left doorway gap at x=2 is blocked on {lid}")
+        threshold=coop_layers["Paths"]["cells"][22][2]
         if not threshold or threshold[0]!="p" or threshold[1]!=8:
-            errors.append("Roosthaven Coop map: centered bottom doorway threshold is missing")
+            errors.append("Roosthaven Coop map: vanilla doorway threshold must remain at Paths (2,22)")
+        # The old wall edge must not remain across the middle after row insertion.
+        front_cells=coop_layers["Front"]["cells"]
+        for y in range(6,19):
+            stray=[x for x in range(1,22) if front_cells[y][x] is not None]
+            if stray:
+                errors.append(f"Roosthaven Coop map: unexpected interior Front wall tiles at row {y}, columns {stray}")
+                break
         # Real vanilla hay artwork only (tile 54 is a plain plank-seam tile).
         hay_tiles={13,14,15,17,18,19,21,22,23}
         hay_count=sum(1 for y in range(5,22) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1] in hay_tiles)
-        scattered=sum(1 for y in range(9,19) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1] in hay_tiles)
+        scattered=sum(1 for y in range(9,21) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1] in hay_tiles)
         if hay_count < 60 or scattered < 25:
             errors.append(f"Roosthaven Coop map: too little scattered hay (total {hay_count}, mid-room {scattered})")
-        # The vanilla bottom-wall edge row (Front y=8) must not float mid-room.
-        front_cells=coop_layers["Front"]["cells"]
-        stray=[x for x in range(2,21) if front_cells[8][x] is not None]
-        if stray:
-            errors.append(f"Roosthaven Coop map: stray horizontal wall line on Front row 8 at columns {stray}")
-        for x in range(1,22):
-            if back_cells[8][x] is not None and back_cells[8][x][0]=="Coop" and back_cells[8][x][1] in (3,7,9):
-                errors.append("Roosthaven Coop map: wall tile on Back row 8")
-                break
-        # The vanilla doorway column's NPCBarrier must not repeat down the floor.
-        if any(back_cells[y][2] is not None and back_cells[y][2][3].get("NPCBarrier") for y in range(9,22)):
-            errors.append("Roosthaven Coop map: NPCBarrier doorway property repeats in lower floor column x=2")
+        # Only the original vanilla doorway barrier tiles may remain at x=2.
+        barriers=[]
+        for y,row in enumerate(back_cells):
+            tile=row[2]
+            if tile is not None and tile[3].get("NPCBarrier"):
+                barriers.append((2,y))
+        if barriers != [(2,21),(2,22)]:
+            errors.append(f"Roosthaven Coop map: NPCBarrier tiles must remain only at vanilla doorway positions [(2,21),(2,22)], got {barriers}")
+        # The right wood-stack cap remains at the top; its shifted duplicate is cleared.
+        buildings_cells=coop_layers["Buildings"]["cells"]
+        if buildings_cells[6][21] is None:
+            errors.append("Roosthaven Coop map: right wood-stack cap missing at Buildings (21,6)")
+        if buildings_cells[19][21] is not None:
+            errors.append("Roosthaven Coop map: displaced right wood-stack tile remains at Buildings (21,19)")
 except Exception as exc:
     errors.append(f"Roosthaven Coop map: missing or invalid expanded tBIN: {exc}")
 meta=load_json(ROOT/"References"/"Coop3.json")

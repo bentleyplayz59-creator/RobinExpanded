@@ -122,8 +122,8 @@ def generate_map():
     if m["id"]!="Coop" or any(x["size"]!=[23,10] for x in m["layers"].values()):
         raise ValueError("expected vanilla 23x10 Coop3 reference")
     m["id"]="RoosthavenCoop"
-    # The bottom doorway is centered in the expanded 23-tile room.
-    m["props"]["Warp"]="11 22 Farm 21 11"
+    # Preserve the vanilla bottom-left human doorway after inserting rows above the lower wall.
+    m["props"]["Warp"]="2 23 Farm 21 11"
     m["props"]["ProduceArea"]="2 4 19 18"
 
     floor_template=next(
@@ -175,26 +175,19 @@ def generate_map():
                 added.append(row)
             else:
                 added.append([None]*23)
-        layer["rows"]=old[:9]+added+old[9:]
+        layer["rows"]=old[:6]+added+old[6:]
         layer["size"]=[23,23]
 
     # Keep the original hay-stack artwork in the lower-right area.
     for offset,row in enumerate(hay):
         back["rows"][19+offset][14:23]=row
 
-    # The vanilla Coop3 Front layer has a wall-edge row at y=8 (the bottom wall
-    # of the original 10-row room). Row insertion happens below it, so it was
-    # left floating across the middle of the expanded room as a large stray
-    # line with a gap at x=2. Replace it with the plain side-wall row above it.
-    front=m["layers"]["Front"]["rows"]
-    front[8]=[json.loads(json.dumps(tile)) for tile in front[7]]
-
     # Scatter real vanilla hay artwork (never the plank-seam tile index 54).
     # Clump templates are copied from vanilla hay already in the Back layer.
     plain_floor={12,52,53,54,55,56}
     def clone(t): return json.loads(json.dumps(t))
     clump2=[[clone(t) for t in back["rows"][r][1:3]] for r in (4,5)]
-    clump3=[[clone(t) for t in back["rows"][r][8:11]] for r in (7,8)]
+    clump3=[[clone(t) for t in back["rows"][r][8:11]] for r in (20,21)]
     tuft=clone(back["rows"][21][16])
     if tuft.get("index")!=22:
         raise ValueError("expected vanilla hay tuft tile 22 in the relocated hay stack")
@@ -208,32 +201,21 @@ def generate_map():
     # Keep clear of the trough rows (<=4), the exit aisle (x9-13,y19-21) and
     # the relocated hay stack (x14-22,y19-21).
     for x,y in ((3,11),(7,16),(18,12),(12,14)): place(x,y,clump2)
-    for x,y in ((14,10),(4,19),(17,16)): place(x,y,clump3)
+    for x,y in ((14,10),(5,19),(17,16)): place(x,y,clump3)
     for x,y in ((8,9),(11,11),(20,10),(2,14),(15,13),(9,18),(6,13),(19,15),
                 (13,17),(21,18),(5,22-1),(14,6),(20,5),(5,6),(16,8)):
         place(x,y,[[tuft]])
 
-    # Close the former bottom-left entrance completely. Rebuild a continuous
-    # vanilla bottom wall, then place the three-tile centered doorway.
-    # The player doorway remains distinct from the animal door on the exterior.
-    for layer_name in ("Buildings","Front"):
-        bottom=m["layers"][layer_name]["rows"][22]
-        left_frame=json.loads(json.dumps(bottom[1]))
-        right_frame=json.loads(json.dumps(bottom[3]))
-        for x in range(1,22):
-            bottom[x]=json.loads(json.dumps(wall_tile))
-        bottom[10]=left_frame
-        bottom[11]=None
-        bottom[12]=right_frame
-
-    # Fill the full interior floor to the bottom wall; only the centered
-    # doorway threshold is exposed through the wall.
-    for x in range(1,22):
-        back["rows"][22][x]=json.loads(json.dumps(floor_tile))
-    path_row=m["layers"]["Paths"]["rows"][22]
-    old_path=path_row[2]
-    path_row[2]=None
-    path_row[11]=old_path
+    # Row insertion moves the vanilla bottom wall and its left doorway notch
+    # together to rows 21-22. Keep that original geometry; do not rebuild or
+    # center the doorway. Preserve the right wood-stack cap at the upper edge
+    # while clearing its displaced duplicate from the inserted lower area.
+    buildings=m["layers"]["Buildings"]["rows"]
+    wood_cap=clone(buildings[19][21])
+    if wood_cap is None:
+        raise ValueError("expected right wood-stack cap at Buildings (21,19) after row insertion")
+    buildings[6][21]=wood_cap
+    buildings[19][21]=None
 
     raw=write_map(m)
     check=read_map(raw)
@@ -242,7 +224,7 @@ def generate_map():
     target=PACK/"assets/maps/RoosthavenCoop.tbin.zlib"
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_bytes(zlib.compress(raw,9))
-    print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes; 23x23 continuous Coop room, centered doorway, stray mid-room wall line removed, real hay scattered")
+    print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes; 23x23 Coop room with vanilla bottom-left doorway aligned to exterior, bottom wall preserved, real hay scattered")
  
 def generate_sprite():
     """Extend the genuine vanilla Coop texture to the Grand Barn's 9-tile width."""
