@@ -125,13 +125,26 @@ def generate_map():
     m["props"]["Warp"]="4 23 Farm 21 11"
     m["props"]["ProduceArea"]="2 4 19 18"
     for name,layer in m["layers"].items():
-        old=layer["rows"]; added=[]
+        old=layer["rows"]
+        # Move the original hay stack down into the new lower end of the room.
+        # In Coop3, its tiles occupy Back-layer columns 14-22 on rows 6-8.
+        hay=None
+        if name=="Back":
+            hay=[row[14:23] for row in old[6:9]]
+            if not any(tile is not None for row in hay for tile in row):
+                raise ValueError("couldn't find the vanilla hay stack in Coop3 Back layer")
+            for y in range(6,9):
+                old[y][14:23]=[None]*9
+        added=[]
         for _ in range(13):
             if name=="Back": added.append(json.loads(json.dumps(old[9])))
             elif name in ("Buildings","Front"):
                 row=[None]*23; row[0]=old[4][0]; row[22]=old[4][22]; added.append(row)
             else: added.append([None]*23)
         layer["rows"]=old[:9]+added+old[9:]
+        if hay is not None:
+            for offset,row in enumerate(hay):
+                layer["rows"][19+offset][14:23]=row
         layer["size"]=[23,23]
     raw=write_map(m)
     check=read_map(raw)
