@@ -39,3 +39,11 @@
 ## Build and validation
 
 GitHub Actions compiles the checked-in C# source using `Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1`, packages the mod, verifies the DLL/manifest/content/assets inside the ZIP, and uploads the installable ZIP. The Android in-game test remains a separate validation stage.
+
+## Roosthaven Coop exterior door and collision alignment
+
+- The Roosthaven Coop placement footprint is 9x4, so its bottom footprint row is tile Y=3 (zero-based).
+- The exterior human entrance and animal gate artwork are drawn on that bottom row. Keep HumanDoor at (2,3), AnimalDoor at (3,3) with size 2x1, and the two BuildingToggleAnimalDoor ActionTiles at (3,3) and (4,3).
+- Keep every CollisionMap cell blocked (four rows of nine X characters). Do not create walkable O cells under the exterior door/gate artwork: that lets the farmer walk into the building footprint and behind the sprite instead of interacting from outside.
+- The CI validator checks door/action coordinates, verifies the draw-layer pixel Y equals (Size.Y - 1) * 32, and requires the complete footprint to remain blocked. This catches regressions where a larger footprint is added but the door coordinates stay on the old 3-row layout.
+- This is an exterior-only correction. Do not modify the Roosthaven interior map as part of this fix.

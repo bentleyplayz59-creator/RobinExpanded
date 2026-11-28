@@ -337,8 +337,8 @@ if coop_entry:
         "Size": {"X": 9, "Y": 4},
         "ValidOccupantTypes": ["Coop"],
         "AllowAnimalPregnancy": False,
-        "HumanDoor": {"X": 2, "Y": 2},
-        "AnimalDoor": {"X": 3, "Y": 2, "Width": 2, "Height": 1},
+        "HumanDoor": {"X": 2, "Y": 3},
+        "AnimalDoor": {"X": 3, "Y": 3, "Width": 2, "Height": 1},
         "SourceRect": {"X": 0, "Y": 0, "Width": 144, "Height": 112},
         "HayCapacity": 0,
     }
@@ -352,11 +352,29 @@ if coop_entry:
         "SeasonOffset": {"X": 0, "Y": 0},
         "DrawOffset": {"X": 0, "Y": 0},
         "BuildMenuDrawOffset": {"X": 0, "Y": 0},
-        "HumanDoor": {"X": 2, "Y": 2},
+        "HumanDoor": {"X": 2, "Y": 3},
     }
     for key, value in vector_fields.items():
         if coop_entry.get(key) != value or not vector_object(coop_entry.get(key)):
             errors.append(f"Roosthaven Coop: {key} must use the Vector2 object form {value!r}")
+
+    # Exterior interaction geometry must align with the bottom row of the
+    # 9x4 footprint. The artwork's door pixels are drawn at tile-row Y=3.
+    footprint = coop_entry.get("Size", {})
+    bottom_row = footprint.get("Y", 0) - 1
+    if coop_entry.get("HumanDoor", {}).get("Y") != bottom_row:
+        errors.append(f"Roosthaven Coop: HumanDoor must be on bottom footprint row {bottom_row}")
+    if coop_entry.get("AnimalDoor", {}).get("Y") != bottom_row:
+        errors.append(f"Roosthaven Coop: AnimalDoor must be on bottom footprint row {bottom_row}")
+
+    expected_collision = "\n".join(["X" * footprint.get("X", 0)] * footprint.get("Y", 0))
+    if coop_entry.get("CollisionMap") != expected_collision:
+        errors.append("Roosthaven Coop: CollisionMap must block the entire footprint; no walkable doorway cells")
+
+    for layer in coop_entry.get("DrawLayers", []):
+        draw_position = layer.get("DrawPosition", {})
+        if draw_position.get("Y") != bottom_row * 32:
+            errors.append(f"Roosthaven Coop: draw layer {layer.get('Id')} must align to bottom footprint row {bottom_row} (pixel Y={bottom_row * 32})")
 
     items = coop_entry.get("IndoorItems", [])
     hopper = next((x for x in items if x.get("ItemId") == "(BC)99"), None)
@@ -395,9 +413,14 @@ if coop_entry:
                 errors.append(f"Roosthaven Coop: draw-layer vectors {index + 1} must use Vector2 object form")
 
     action_tiles = coop_entry.get("ActionTiles", [])
-    action = next((x for x in action_tiles if x.get("Action") == "BuildingToggleAnimalDoor"), None)
-    if not action or action.get("Tile") != {"X": 3, "Y": 2} or not vector_object(action.get("Tile")):
-        errors.append("Roosthaven Coop: animal-door toggle action tile must use Vector2 object form at (3,2)")
+    door_actions = [x for x in action_tiles if x.get("Action") == "BuildingToggleAnimalDoor"]
+    expected_action_tiles = [{"X": 3, "Y": 3}, {"X": 4, "Y": 3}]
+    actual_action_tiles = [x.get("Tile") for x in door_actions]
+    if actual_action_tiles != expected_action_tiles:
+        errors.append(f"Roosthaven Coop: animal-door toggle action tiles must be {expected_action_tiles!r}")
+    for action in door_actions:
+        if not vector_object(action.get("Tile")):
+            errors.append("Roosthaven Coop: animal-door toggle action tiles must use Vector2 object form")
 
     vanilla_refs = load_json(ROOT / "References" / "Buildings.json")
     deluxe_ref = vanilla_refs.get("Deluxe Coop", {}) if vanilla_refs else {}

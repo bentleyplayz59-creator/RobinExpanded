@@ -217,7 +217,7 @@
             "Y": 0
           },
           "SortTileOffset": 0,
-          "CollisionMap": "XXXXXXXXX\nXXXXXXXXX\nXXXXXXXXX\nXXOOOXXXX",
+          "CollisionMap": "XXXXXXXXX\nXXXXXXXXX\nXXXXXXXXX\nXXXXXXXXX",
           "AdditionalPlacementTiles": null,
           "BuildingType": null,
           "Builder": "Robin",
@@ -246,11 +246,11 @@
           },
           "HumanDoor": {
             "X": 2,
-            "Y": 2
+            "Y": 3
           },
           "AnimalDoor": {
             "X": 3,
-            "Y": 2,
+            "Y": 3,
             "Width": 2,
             "Height": 1
           },
@@ -353,7 +353,7 @@
               "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor_Left",
               "Tile": {
                 "X": 3,
-                "Y": 2
+                "Y": 3
               },
               "Action": "BuildingToggleAnimalDoor"
             },
@@ -361,7 +361,7 @@
               "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor_Right",
               "Tile": {
                 "X": 4,
-                "Y": 2
+                "Y": 3
               },
               "Action": "BuildingToggleAnimalDoor"
             }
