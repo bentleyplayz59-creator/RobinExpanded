@@ -180,10 +180,10 @@ if entry:
         errors.append("Grand Barn: SourceRect must exclude the 16px animal-door sprite strip")
     layers = entry.get("DrawLayers", [])
     expected_layers = [
-        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -19}),
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": -19}),
         ({"X": 0, "Y": 112, "Width": 32, "Height": 12}, {"X": 96, "Y": 84}, {"X": 0, "Y": -19}),
         ({"X": 32, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 80}, {"X": 0, "Y": 0}),
-        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
+        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": 0}),
     ]
     if len(layers) != len(expected_layers):
         errors.append("Grand Barn: expected four vertical animal-door draw layers")
@@ -404,8 +404,9 @@ try:
     back_cells=coop_layers.get("Back",{}).get("cells",[])
     if len(back_cells)==23:
         for y,row in enumerate(back_cells):
-            if any(row[x] is None for x in range(1,22)):
-                errors.append(f"Roosthaven Coop map: floor has a gap on Back row {y}")
+            missing_floor=[x for x in range(1,22) if row[x] is None]
+            if missing_floor:
+                errors.append(f"Roosthaven Coop map: floor has a gap on Back row {y}, column(s) {missing_floor}")
                 break
         if any(back_cells[y][8] is not None and back_cells[y][8][0]=="Coop" and back_cells[y][8][1]==21 for y in range(9,22)):
             errors.append("Roosthaven Coop map: stray repeated decorative tile remains in the lower floor")
