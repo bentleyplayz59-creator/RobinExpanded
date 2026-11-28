@@ -20,6 +20,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Compile Roosthaven Coop asset generator
+        run: python -m py_compile tools/generate_roosthaven_coop.py
       - name: Generate Roosthaven Coop assets from vanilla references
         run: python tools/generate_roosthaven_coop.py
       - name: Validate Content Patcher pack

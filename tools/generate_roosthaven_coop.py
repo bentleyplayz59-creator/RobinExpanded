@@ -212,15 +212,19 @@ def generate_sprite():
     for y in range(116,126,4): line(3,y,12,y,5)
     rect(12,119,2,2,7); rect(16,112,16,16,2); rect(18,114,12,12,15)
     rect(18,114,3,12,5); rect(21,114,2,12,3); rect(24,114,6,12,2); rect(19,119,2,2,7)
-    scan=b"".join(b"\\0"+bytes(px[y*w:(y+1)*w]) for y in range(h))
+    scan=b"".join(b"\0"+bytes(px[y*w:(y+1)*w]) for y in range(h))
     def chunk(kind,data): return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
     ihdr=struct.pack(">IIBBBBB",w,h,8,3,0,0,0)
     plte=bytes(c for rgba in palette for c in rgba[:3]); trns=bytes([0]+[255]*15)
-    png=b"\\x89PNG\\r\\n\\x1a\\n"+chunk(b"IHDR",ihdr)+chunk(b"PLTE",plte)+chunk(b"tRNS",trns)+chunk(b"IDAT",zlib.compress(scan,9))+chunk(b"IEND",b"")
+    png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",ihdr)+chunk(b"PLTE",plte)+chunk(b"tRNS",trns)+chunk(b"IDAT",zlib.compress(scan,9))+chunk(b"IEND",b"")
     target=PACK/"assets/buildings/RoosthavenCoop.png"; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(png)
     print(f"Generated {target.relative_to(ROOT)}: {w}x{h}")
 
 if __name__=="__main__":
-    generate_map()
-    generate_sprite()
-    print("Roosthaven Coop assets generated from Coop3, Coop3.json, Buildings.json, and Coop.png references.")
+    try:
+        generate_map()
+        generate_sprite()
+        print("Roosthaven Coop assets generated from Coop3, Coop3.json, Buildings.json, and Coop.png references.")
+    except Exception as exc:
+        print(f"::error title=Roosthaven asset generator::{type(exc).__name__}: {exc}", flush=True)
+        raise
