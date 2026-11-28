@@ -180,10 +180,10 @@ if entry:
         errors.append("Grand Barn: SourceRect must exclude the 16px animal-door sprite strip")
     layers = entry.get("DrawLayers", [])
     expected_layers = [
-        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": -19}),
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -19}),
         ({"X": 0, "Y": 112, "Width": 32, "Height": 12}, {"X": 96, "Y": 84}, {"X": 0, "Y": -19}),
         ({"X": 32, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 80}, {"X": 0, "Y": 0}),
-        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": 0}),
+        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
     ]
     if len(layers) != len(expected_layers):
         errors.append("Grand Barn: expected four vertical animal-door draw layers")
@@ -314,8 +314,8 @@ if coop_entry:
         "Size": {"X": 9, "Y": 4},
         "ValidOccupantTypes": ["Coop"],
         "AllowAnimalPregnancy": False,
-        "HumanDoor": {"X": 3, "Y": 3},
-        "AnimalDoor": {"X": 6, "Y": 3, "Width": 1, "Height": 1},
+        "HumanDoor": {"X": 2, "Y": 2},
+        "AnimalDoor": {"X": 3, "Y": 2, "Width": 1, "Height": 1},
         "SourceRect": {"X": 0, "Y": 0, "Width": 144, "Height": 112},
         "HayCapacity": 0,
     }
@@ -329,7 +329,7 @@ if coop_entry:
         "SeasonOffset": {"X": 0, "Y": 0},
         "DrawOffset": {"X": 0, "Y": 0},
         "BuildMenuDrawOffset": {"X": 0, "Y": 0},
-        "HumanDoor": {"X": 3, "Y": 3},
+        "HumanDoor": {"X": 2, "Y": 2},
     }
     for key, value in vector_fields.items():
         if coop_entry.get(key) != value or not vector_object(coop_entry.get(key)):
@@ -357,8 +357,8 @@ if coop_entry:
         errors.append("Roosthaven Coop: Deluxe Coop fixture relocation vectors must use Vector2 objects and retain vanilla positions")
 
     expected_layers = [
-        ({"X": 0, "Y": 112, "Width": 16, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": -13}),
-        ({"X": 16, "Y": 112, "Width": 16, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": 0}),
+        ({"X": 0, "Y": 112, "Width": 16, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -13}),
+        ({"X": 16, "Y": 112, "Width": 16, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
     ]
     layers = coop_entry.get("DrawLayers", [])
     if len(layers) != len(expected_layers):
@@ -374,7 +374,7 @@ if coop_entry:
     action_tiles = coop_entry.get("ActionTiles", [])
     action = next((x for x in action_tiles if x.get("Action") == "BuildingToggleAnimalDoor"), None)
     if not action or action.get("Tile") != {"X": 6, "Y": 3} or not vector_object(action.get("Tile")):
-        errors.append("Roosthaven Coop: animal-door toggle action tile must use Vector2 object form at (6,3)")
+        errors.append("Roosthaven Coop: animal-door toggle action tile must use Vector2 object form at (3,2)")
 
     vanilla_refs = load_json(ROOT / "References" / "Buildings.json")
     deluxe_ref = vanilla_refs.get("Deluxe Coop", {}) if vanilla_refs else {}
@@ -394,7 +394,7 @@ try:
     coop_data=zlib.decompress((PACK/"assets"/"maps"/"RoosthavenCoop.tbin.zlib").read_bytes())
     coop_id,coop_props,coop_sheets,coop_layers=read_tbin_map(coop_data)
     if coop_id!="RoosthavenCoop": errors.append("Roosthaven Coop map: incorrect map ID")
-    if coop_props.get("Warp")!="4 23 Farm 21 11": errors.append("Roosthaven Coop map: entrance warp is misaligned")
+    if coop_props.get("Warp")!="4 22 Farm 21 11": errors.append("Roosthaven Coop map: entrance warp is misaligned")
     if coop_props.get("ProduceArea")!="2 4 19 18": errors.append("Roosthaven Coop map: expanded produce area missing")
     if set(coop_layers)!={"Back","Buildings","Front","Paths"}: errors.append("Roosthaven Coop map: expected four vanilla layers")
     for lid,layer in coop_layers.items():
