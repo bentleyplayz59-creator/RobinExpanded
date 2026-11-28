@@ -217,7 +217,7 @@
             "Y": 0
           },
           "SortTileOffset": 0,
-          "CollisionMap": "XXXXXXXXX\nXXXXXXXXX\nXXXOOXXXX\nXXOXXXXXX",
+          "CollisionMap": "XXXXXXXXX\nXXXXXXXXX\nXXXXXXXXX\nXXOOOXXXX",
           "AdditionalPlacementTiles": null,
           "BuildingType": null,
           "Builder": "Robin",
