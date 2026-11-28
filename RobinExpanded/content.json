@@ -73,16 +73,16 @@
                 "Width": 32,
                 "Height": 16
               },
-              "DrawPosition": [
-                96,
-                96
-              ],
+              "DrawPosition": {
+                "X": 96,
+                "Y": 96
+              },
               "DrawInBackground": false,
               "SortTileOffset": 0.02,
-              "AnimalDoorOffset": [
-                0,
-                -19
-              ]
+              "AnimalDoorOffset": {
+                "X": 0,
+                "Y": -19
+              }
             },
             {
               "Id": "{{ModId}}_GrandBarnAnimalDoorTop",
@@ -92,16 +92,16 @@
                 "Width": 32,
                 "Height": 12
               },
-              "DrawPosition": [
-                96,
-                84
-              ],
+              "DrawPosition": {
+                "X": 96,
+                "Y": 84
+              },
               "DrawInBackground": false,
               "SortTileOffset": 0.02,
-              "AnimalDoorOffset": [
-                0,
-                -19
-              ]
+              "AnimalDoorOffset": {
+                "X": 0,
+                "Y": -19
+              }
             },
             {
               "Id": "{{ModId}}_GrandBarnAnimalDoorOpenTop",
@@ -111,16 +111,16 @@
                 "Width": 32,
                 "Height": 16
               },
-              "DrawPosition": [
-                96,
-                80
-              ],
+              "DrawPosition": {
+                "X": 96,
+                "Y": 80
+              },
               "DrawInBackground": false,
               "SortTileOffset": 1,
-              "AnimalDoorOffset": [
-                0,
-                0
-              ]
+              "AnimalDoorOffset": {
+                "X": 0,
+                "Y": 0
+              }
             },
             {
               "Id": "{{ModId}}_GrandBarnAnimalDoorOpenBottom",
@@ -130,16 +130,16 @@
                 "Width": 32,
                 "Height": 16
               },
-              "DrawPosition": [
-                96,
-                96
-              ],
+              "DrawPosition": {
+                "X": 96,
+                "Y": 96
+              },
               "DrawInBackground": false,
               "SortTileOffset": 1,
-              "AnimalDoorOffset": [
-                0,
-                0
-              ]
+              "AnimalDoorOffset": {
+                "X": 0,
+                "Y": 0
+              }
             }
           ],
           "ActionTiles": [
