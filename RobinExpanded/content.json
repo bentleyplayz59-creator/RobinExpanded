@@ -251,7 +251,7 @@
           "AnimalDoor": {
             "X": 3,
             "Y": 2,
-            "Width": 1,
+            "Width": 2,
             "Height": 1
           },
           "AnimalDoorOpenDuration": 0.3125,
@@ -367,7 +367,7 @@
               "SourceRect": {
                 "X": 0,
                 "Y": 112,
-                "Width": 16,
+                "Width": 24,
                 "Height": 16
               },
               "DrawPosition": {
@@ -389,9 +389,9 @@
               "Id": "{{ModId}}_RoosthavenCoop_AnimalDoorOpen",
               "Texture": null,
               "SourceRect": {
-                "X": 16,
+                "X": 24,
                 "Y": 112,
-                "Width": 16,
+                "Width": 24,
                 "Height": 16
               },
               "DrawPosition": {
