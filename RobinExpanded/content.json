@@ -245,12 +245,12 @@
             "Y": 0
           },
           "HumanDoor": {
-            "X": 3,
-            "Y": 3
+            "X": 2,
+            "Y": 2
           },
           "AnimalDoor": {
-            "X": 6,
-            "Y": 3,
+            "X": 3,
+            "Y": 2,
             "Width": 1,
             "Height": 1
           },
@@ -352,8 +352,8 @@
             {
               "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor",
               "Tile": {
-                "X": 6,
-                "Y": 3
+                "X": 3,
+                "Y": 2
               },
               "Action": "BuildingToggleAnimalDoor"
             }
@@ -371,7 +371,7 @@
                 "Height": 16
               },
               "DrawPosition": {
-                "X": 96,
+                "X": 48,
                 "Y": 96
               },
               "DrawInBackground": false,
@@ -395,7 +395,7 @@
                 "Height": 16
               },
               "DrawPosition": {
-                "X": 96,
+                "X": 48,
                 "Y": 96
               },
               "DrawInBackground": false,
