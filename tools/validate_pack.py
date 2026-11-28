@@ -150,7 +150,7 @@ if manifest:
 
 generated_buildings = load_json(PACK / "assets" / "data" / "buildings.json")
 if generated_buildings:
-    expected_ids = {"BentleyPlayz.RobinExpanded_GrandBarn", "BentleyPlayz.RobinExpanded_RoosthavenCoop"}
+    expected_ids = {"BentleyPlayz.RobinExpanded_GrandBarn", "BentleyPlayz.RobinExpanded_RoosthavenCoop", "BentleyPlayz.RobinExpanded_GreenhouseUpgrade"}
     if set(generated_buildings) != expected_ids:
         errors.append("assets/data/buildings.json: expected Grand Barn and Roosthaven Coop entries")
     for building_id, expected_upgrade, expected_type in [
