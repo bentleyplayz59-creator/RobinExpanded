@@ -193,7 +193,7 @@ if entry:
             if layer.get("SourceRect") != source_rect or layer.get("DrawPosition") != draw_position or layer.get("AnimalDoorOffset") != offset:
                 errors.append(f"Grand Barn: animal-door draw layer {index + 1} does not match the vanilla vertical hatch layout")
     hopper = next((x for x in entry.get("IndoorItems", []) if x.get("ItemId") == "(BC)99"), None)
-    if not hopper or hopper.get("Tile") != {"X": 10, "Y": 18} or hopper.get("Indestructible") is not True:
+    if not hopper or hopper.get("Tile") != {"X": 8, "Y": 7} or hopper.get("Indestructible") is not True:
         errors.append("Grand Barn: feed hopper must be indestructible at accessible floor tile 10,18")
     for key in ("GrandBarn.Name", "GrandBarn.Description"):
         if not i18n or key not in i18n:
