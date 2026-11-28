@@ -217,7 +217,7 @@
             "Y": 0
           },
           "SortTileOffset": 0,
-          "CollisionMap": null,
+          "CollisionMap": "XXXXXXXXX\nXXXXXXXXX\nXXXOOXXXX\nXXOXXXXXX",
           "AdditionalPlacementTiles": null,
           "BuildingType": null,
           "Builder": "Robin",
@@ -350,9 +350,17 @@
           "AllowsFlooringUnderneath": true,
           "ActionTiles": [
             {
-              "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor",
+              "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor_Left",
               "Tile": {
                 "X": 3,
+                "Y": 2
+              },
+              "Action": "BuildingToggleAnimalDoor"
+            },
+            {
+              "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor_Right",
+              "Tile": {
+                "X": 4,
                 "Y": 2
               },
               "Action": "BuildingToggleAnimalDoor"
@@ -367,7 +375,7 @@
               "SourceRect": {
                 "X": 0,
                 "Y": 112,
-                "Width": 24,
+                "Width": 32,
                 "Height": 16
               },
               "DrawPosition": {
@@ -389,9 +397,9 @@
               "Id": "{{ModId}}_RoosthavenCoop_AnimalDoorOpen",
               "Texture": null,
               "SourceRect": {
-                "X": 24,
+                "X": 32,
                 "Y": 112,
-                "Width": 24,
+                "Width": 32,
                 "Height": 16
               },
               "DrawPosition": {
