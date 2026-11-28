@@ -122,7 +122,7 @@ def generate_map():
     if m["id"]!="Coop" or any(x["size"]!=[23,10] for x in m["layers"].values()):
         raise ValueError("expected vanilla 23x10 Coop3 reference")
     m["id"]="RoosthavenCoop"
-    m["props"]["Warp"]="4 23 Farm 21 11"
+    m["props"]["Warp"]="4 22 Farm 21 11"
     m["props"]["ProduceArea"]="2 4 19 18"
     for name,layer in m["layers"].items():
         old=layer["rows"]
