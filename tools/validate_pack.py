@@ -274,7 +274,7 @@ except Exception as exc:
     errors.append(f"GrandBarn map: missing or invalid compressed map: {exc}")
 
 
-# Roosthaven Coop: validate against the uploaded vanilla Coop references.
+# Roosthaven Coop: validate the Content Patcher Vector2 shape and vanilla coop behavior.
 coop_entry = None
 coop_map_patch = None
 coop_sprite_patch = None
@@ -291,23 +291,97 @@ if content:
         errors.append("content.json: Roosthaven Coop map Load patch missing")
     if not coop_sprite_patch or coop_sprite_patch.get("FromFile") != "assets/buildings/RoosthavenCoop.png":
         errors.append("content.json: Roosthaven Coop exterior Load patch missing")
+
+def vector_object(value):
+    return isinstance(value, dict) and set(value) == {"X", "Y"} and all(isinstance(value[k], (int, float)) for k in ("X", "Y"))
+
+def normalize_vanilla_vectors(value, key=None):
+    vector_keys = {"Size", "HumanDoor", "Tile", "Source", "Destination", "DrawPosition", "AnimalDoorOffset"}
+    if isinstance(value, dict):
+        return {k: normalize_vanilla_vectors(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        if key in vector_keys and len(value) == 2 and all(isinstance(v, (int, float)) for v in value):
+            return {"X": value[0], "Y": value[1]}
+        return [normalize_vanilla_vectors(v) for v in value]
+    return value
+
 if coop_entry:
-    expected = {"BuildingToUpgrade":"Deluxe Coop","IndoorMap":"{{ModId}}_RoosthavenCoop","IndoorMapType":"StardewValley.AnimalHouse","MaxOccupants":20,"Size":[9,4],"ValidOccupantTypes":["Coop"],"AllowAnimalPregnancy":False,"HumanDoor":[3,3],"AnimalDoor":{"X":6,"Y":3,"Width":1,"Height":1},"SourceRect":{"X":0,"Y":0,"Width":144,"Height":112},"HayCapacity":0}
-    for key,value in expected.items():
-        if coop_entry.get(key)!=value: errors.append(f"Roosthaven Coop: {key} must be {value!r}")
-    items=coop_entry.get("IndoorItems",[])
-    hopper=next((x for x in items if x.get("ItemId")=="(BC)99"),None)
-    incubator=next((x for x in items if x.get("ItemId")=="(BC)101"),None)
-    if not hopper or hopper.get("Tile")!=[3,3] or hopper.get("Indestructible") is not True: errors.append("Roosthaven Coop: vanilla feed hopper at [3,3] wasn't preserved")
-    if not incubator or incubator.get("Tile")!=[2,3] or incubator.get("Indestructible") is not True: errors.append("Roosthaven Coop: vanilla incubator at [2,3] wasn't preserved")
-    if coop_entry.get("AddMailOnBuild")!=["incubator"]: errors.append("Roosthaven Coop: incubator unlock mail wasn't preserved")
-    if len(coop_entry.get("IndoorItemMoves",[]))!=3: errors.append("Roosthaven Coop: Deluxe Coop fixture relocation rules weren't preserved")
-    if len(coop_entry.get("DrawLayers",[]))!=2: errors.append("Roosthaven Coop: expected closed/open animal-door layers")
-    if not any(x.get("Action")=="BuildingToggleAnimalDoor" for x in coop_entry.get("ActionTiles",[])): errors.append("Roosthaven Coop: animal-door toggle action tile missing")
-    vanilla_refs=load_json(ROOT/"References"/"Buildings.json")
-    deluxe_ref=vanilla_refs.get("Deluxe Coop",{}) if vanilla_refs else {}
-    if coop_entry.get("IndoorItems")!=deluxe_ref.get("IndoorItems"): errors.append("Roosthaven Coop: vanilla Deluxe Coop indoor items differ from reference")
-    if coop_entry.get("IndoorItemMoves")!=deluxe_ref.get("IndoorItemMoves"): errors.append("Roosthaven Coop: vanilla Deluxe Coop fixture moves differ from reference")
+    expected = {
+        "BuildingToUpgrade": "Deluxe Coop",
+        "IndoorMap": "{{ModId}}_RoosthavenCoop",
+        "IndoorMapType": "StardewValley.AnimalHouse",
+        "MaxOccupants": 20,
+        "Size": {"X": 9, "Y": 4},
+        "ValidOccupantTypes": ["Coop"],
+        "AllowAnimalPregnancy": False,
+        "HumanDoor": {"X": 3, "Y": 3},
+        "AnimalDoor": {"X": 6, "Y": 3, "Width": 1, "Height": 1},
+        "SourceRect": {"X": 0, "Y": 0, "Width": 144, "Height": 112},
+        "HayCapacity": 0,
+    }
+    for key, value in expected.items():
+        if coop_entry.get(key) != value:
+            errors.append(f"Roosthaven Coop: {key} must be {value!r}")
+
+    vector_fields = {
+        "UpgradeSignTile": {"X": 4, "Y": 2},
+        "Size": {"X": 9, "Y": 4},
+        "SeasonOffset": {"X": 0, "Y": 0},
+        "DrawOffset": {"X": 0, "Y": 0},
+        "BuildMenuDrawOffset": {"X": 0, "Y": 0},
+        "HumanDoor": {"X": 3, "Y": 3},
+    }
+    for key, value in vector_fields.items():
+        if coop_entry.get(key) != value or not vector_object(coop_entry.get(key)):
+            errors.append(f"Roosthaven Coop: {key} must use the Vector2 object form {value!r}")
+
+    items = coop_entry.get("IndoorItems", [])
+    hopper = next((x for x in items if x.get("ItemId") == "(BC)99"), None)
+    incubator = next((x for x in items if x.get("ItemId") == "(BC)101"), None)
+    if not hopper or hopper.get("Tile") != {"X": 3, "Y": 3} or hopper.get("Indestructible") is not True:
+        errors.append("Roosthaven Coop: vanilla feed hopper must be indestructible at (3,3)")
+    if not incubator or incubator.get("Tile") != {"X": 2, "Y": 3} or incubator.get("Indestructible") is not True:
+        errors.append("Roosthaven Coop: vanilla incubator must be indestructible at (2,3)")
+    for item in items:
+        if not vector_object(item.get("Tile")):
+            errors.append(f"Roosthaven Coop: IndoorItems tile for {item.get('Id')} must use Vector2 object form")
+
+    if coop_entry.get("AddMailOnBuild") != ["incubator"]:
+        errors.append("Roosthaven Coop: incubator unlock mail wasn't preserved")
+    expected_moves = [
+        {"Id": "Default_KeepAlongWall_Top", "Source": {"X": 14, "Y": 4}, "Destination": {"X": 20, "Y": 4}, "Size": {"X": 1, "Y": 1}, "UnlessItemId": None},
+        {"Id": "Default_KeepAlongWall_Middle", "Source": {"X": 14, "Y": 7}, "Destination": {"X": 21, "Y": 7}, "Size": {"X": 1, "Y": 1}, "UnlessItemId": None},
+        {"Id": "Default_KeepAlongWall_Bottom", "Source": {"X": 14, "Y": 8}, "Destination": {"X": 21, "Y": 8}, "Size": {"X": 1, "Y": 1}, "UnlessItemId": None},
+    ]
+    if coop_entry.get("IndoorItemMoves") != expected_moves:
+        errors.append("Roosthaven Coop: Deluxe Coop fixture relocation vectors must use Vector2 objects and retain vanilla positions")
+
+    expected_layers = [
+        ({"X": 0, "Y": 112, "Width": 16, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": -13}),
+        ({"X": 16, "Y": 112, "Width": 16, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": 0}),
+    ]
+    layers = coop_entry.get("DrawLayers", [])
+    if len(layers) != len(expected_layers):
+        errors.append("Roosthaven Coop: expected closed/open animal-door draw layers")
+    else:
+        for index, (source_rect, draw_position, offset) in enumerate(expected_layers):
+            layer = layers[index]
+            if layer.get("SourceRect") != source_rect or layer.get("DrawPosition") != draw_position or layer.get("AnimalDoorOffset") != offset:
+                errors.append(f"Roosthaven Coop: animal-door draw layer {index + 1} is incorrect")
+            if not vector_object(layer.get("DrawPosition")) or not vector_object(layer.get("AnimalDoorOffset")):
+                errors.append(f"Roosthaven Coop: draw-layer vectors {index + 1} must use Vector2 object form")
+
+    action_tiles = coop_entry.get("ActionTiles", [])
+    action = next((x for x in action_tiles if x.get("Action") == "BuildingToggleAnimalDoor"), None)
+    if not action or action.get("Tile") != {"X": 6, "Y": 3} or not vector_object(action.get("Tile")):
+        errors.append("Roosthaven Coop: animal-door toggle action tile must use Vector2 object form at (6,3)")
+
+    vanilla_refs = load_json(ROOT / "References" / "Buildings.json")
+    deluxe_ref = vanilla_refs.get("Deluxe Coop", {}) if vanilla_refs else {}
+    if normalize_vanilla_vectors(coop_entry.get("IndoorItems")) != normalize_vanilla_vectors(deluxe_ref.get("IndoorItems")):
+        errors.append("Roosthaven Coop: vanilla Deluxe Coop indoor items differ from reference")
+    if normalize_vanilla_vectors(coop_entry.get("IndoorItemMoves")) != normalize_vanilla_vectors(deluxe_ref.get("IndoorItemMoves")):
+        errors.append("Roosthaven Coop: vanilla Deluxe Coop fixture moves differ from reference")
 coop_sprite=PACK/"assets"/"buildings"/"RoosthavenCoop.png"
 if not coop_sprite.is_file(): errors.append("RoosthavenCoop.png: missing")
 else:
