@@ -16,15 +16,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Validate Content Patcher pack
         run: python tools/validate_pack.py
-
       - name: Expand custom map for the installable pack
         run: |
           python - <<'PY'
@@ -36,19 +33,12 @@ jobs:
           source.unlink()
           print(f"Expanded {target}: {target.stat().st_size} bytes")
           PY
-
       - name: Verify installable pack folder
         run: |
           python - <<'PY'
           from pathlib import Path
-
           pack = Path("RobinExpanded")
-          required = {
-              "manifest.json",
-              "content.json",
-              "i18n/default.json",
-              "assets/maps/GrandBarn.tbin",
-          }
+          required = {"manifest.json", "content.json", "i18n/default.json", "assets/maps/GrandBarn.tbin"}
           if not pack.is_dir():
               raise SystemExit("Installable pack folder is missing")
           present = {p.relative_to(pack).as_posix() for p in pack.rglob("*") if p.is_file()}
@@ -62,11 +52,32 @@ jobs:
           for name in sorted(present):
               print(name)
           PY
-
+      - name: Stage artifact with its top-level mod folder
+        run: |
+          mkdir -p dist
+          cp -a RobinExpanded dist/RobinExpanded
+      - name: Verify artifact folder structure
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("dist")
+          pack = root / "RobinExpanded"
+          if not pack.is_dir():
+              raise SystemExit("Artifact is missing RobinExpanded/")
+          if any(p.is_file() for p in root.iterdir()):
+              raise SystemExit("Artifact contains files outside RobinExpanded/")
+          for name in ("manifest.json", "content.json", "i18n/default.json", "assets/maps/GrandBarn.tbin"):
+              if not (pack / name).is_file():
+                  raise SystemExit(f"Artifact is missing RobinExpanded/{name}")
+          print("Verified artifact layout:")
+          for path in sorted(pack.rglob("*")):
+              if path.is_file():
+                  print(path.as_posix())
+          PY
       - name: Upload installable pack files
         uses: actions/upload-artifact@v4
         with:
           name: RobinExpanded-Content-Patcher-Pack
-          path: RobinExpanded/
+          path: dist/
           if-no-files-found: error
           retention-days: 30
