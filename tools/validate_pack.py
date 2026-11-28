@@ -180,10 +180,10 @@ if entry:
         errors.append("Grand Barn: SourceRect must exclude the 16px animal-door sprite strip")
     layers = entry.get("DrawLayers", [])
     expected_layers = [
-        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, [96, 96], [0, -19]),
-        ({"X": 0, "Y": 112, "Width": 32, "Height": 12}, [96, 84], [0, -19]),
-        ({"X": 32, "Y": 112, "Width": 32, "Height": 16}, [96, 80], [0, 0]),
-        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, [96, 96], [0, 0]),
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": -19}),
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 12}, {"X": 96, "Y": 84}, {"X": 0, "Y": -19}),
+        ({"X": 32, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 80}, {"X": 0, "Y": 0}),
+        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, {"X": 96, "Y": 96}, {"X": 0, "Y": 0}),
     ]
     if len(layers) != len(expected_layers):
         errors.append("Grand Barn: expected four vertical animal-door draw layers")
