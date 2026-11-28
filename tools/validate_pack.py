@@ -421,9 +421,16 @@ try:
             row=coop_layers[lid]["cells"][22]
             if row[11] is not None:
                 errors.append(f"Roosthaven Coop map: centered bottom doorway is blocked on {lid}")
+            for x in list(range(1,10))+list(range(13,22)):
+                if row[x] is None or row[x][0]!="Coop" or row[x][1]!=48:
+                    errors.append(f"Roosthaven Coop map: bottom wall gap at {lid} ({x},22)")
+                    break
         threshold=coop_layers["Paths"]["cells"][22][11]
         if not threshold or threshold[0]!="p" or threshold[1]!=8:
             errors.append("Roosthaven Coop map: centered bottom doorway threshold is missing")
+        hay_count=sum(1 for y in range(9,22) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1]==54)
+        if hay_count < 15:
+            errors.append(f"Roosthaven Coop map: expanded floor has too little scattered hay ({hay_count} tiles)")
 except Exception as exc:
     errors.append(f"Roosthaven Coop map: missing or invalid expanded tBIN: {exc}")
 meta=load_json(ROOT/"References"/"Coop3.json")
