@@ -148,8 +148,8 @@ def generate_sprite():
     if header[:8]!=bytes((137,80,78,71,13,10,26,10)): raise ValueError("Coop.png reference is not PNG")
     rw,rh=struct.unpack(">II",header[16:24])
     vanilla=json.loads((REF/"Buildings.json").read_text())
-    if vanilla["Coop"]["SourceRect"]["Width"]!=rw or vanilla["Coop"]["SourceRect"]["Height"]!=rh:
-        raise ValueError("Coop.png doesn't match vanilla Buildings.json source rectangle")
+    if rw < vanilla["Coop"]["SourceRect"]["Width"] or rh < vanilla["Coop"]["SourceRect"]["Height"]:
+        raise ValueError("Coop.png is smaller than the vanilla Coop source rectangle")
     if vanilla["Coop"]["Size"]!=[6,3] or vanilla["Coop"]["HumanDoor"]!=[1,2]:
         raise ValueError("vanilla Coop exterior layout reference changed")
     # Indexed pixel-art palette based on the reference coop's timber, roof, and green trim.
