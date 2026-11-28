@@ -47,3 +47,13 @@ GitHub Actions compiles the checked-in C# source using `Pathoschild/SMAPI-ModBui
 - Keep every CollisionMap cell blocked (four rows of nine X characters). Do not create walkable O cells under the exterior door/gate artwork: that lets the farmer walk into the building footprint and behind the sprite instead of interacting from outside.
 - The CI validator checks door/action coordinates, verifies the draw-layer pixel Y equals (Size.Y - 1) * 32, and requires the complete footprint to remain blocked. This catches regressions where a larger footprint is added but the door coordinates stay on the old 3-row layout.
 - This is an exterior-only correction. Do not modify the Roosthaven interior map as part of this fix.
+
+## Roosthaven Coop interior revision (0.1.9-alpha)
+
+- The interior map is generated at build time by `tools/generate_roosthaven_coop.py` from the vanilla `Coop3.tbin` reference (23x10 stretched to 23x23). No tbin is committed; fix the generator, not a map file.
+- Large line: vanilla Front layer row 8 is the original room's bottom wall edge. It stayed at row 8 after 13 rows were inserted below it, so it floated across the middle of the room with a gap at x=2. The generator now replaces Front row 8 with the plain side-wall row (copy of row 7).
+- Vanilla doorway column: Back x=2 in the inserted rows carried the vanilla doorway's `NPCBarrier` property down the whole floor. It is now plain floor.
+- Hay: the old scatter used tile 54, which is a plain plank-seam tile, not hay. Real hay tiles in `coopTiles` are 13,14,15,17,18,19,21,22,23 (16,20,24 are wall/window). The generator now places varied clumps (2x2, 3x2 copied from vanilla hay) and single tufts (tile 22) on plain floor only, avoiding the trough rows, the exit aisle (x9-13, y19-21) and the vanilla stack at the lower right. A placement that would overwrite a non-floor tile aborts generation.
+- `tools/validate_pack.py` now fails if Front row 8 has a wall line, if real hay counts are too low, or if the NPCBarrier column returns. The previous hay check counted tile 54 and passed falsely.
+- Room size is unchanged (23x23). Exterior data (doors, gate, CollisionMap) is untouched.
+- Not yet tested in game on Android.

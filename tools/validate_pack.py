@@ -474,9 +474,24 @@ try:
         threshold=coop_layers["Paths"]["cells"][22][11]
         if not threshold or threshold[0]!="p" or threshold[1]!=8:
             errors.append("Roosthaven Coop map: centered bottom doorway threshold is missing")
-        hay_count=sum(1 for y in range(9,22) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1]==54)
-        if hay_count < 15:
-            errors.append(f"Roosthaven Coop map: expanded floor has too little scattered hay ({hay_count} tiles)")
+        # Real vanilla hay artwork only (tile 54 is a plain plank-seam tile).
+        hay_tiles={13,14,15,17,18,19,21,22,23}
+        hay_count=sum(1 for y in range(5,22) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1] in hay_tiles)
+        scattered=sum(1 for y in range(9,19) for tile in back_cells[y][1:22] if tile is not None and tile[0]=="Coop" and tile[1] in hay_tiles)
+        if hay_count < 60 or scattered < 25:
+            errors.append(f"Roosthaven Coop map: too little scattered hay (total {hay_count}, mid-room {scattered})")
+        # The vanilla bottom-wall edge row (Front y=8) must not float mid-room.
+        front_cells=coop_layers["Front"]["cells"]
+        stray=[x for x in range(2,21) if front_cells[8][x] is not None]
+        if stray:
+            errors.append(f"Roosthaven Coop map: stray horizontal wall line on Front row 8 at columns {stray}")
+        for x in range(1,22):
+            if back_cells[8][x] is not None and back_cells[8][x][0]=="Coop" and back_cells[8][x][1] in (3,7,9):
+                errors.append("Roosthaven Coop map: wall tile on Back row 8")
+                break
+        # The vanilla doorway column's NPCBarrier must not repeat down the floor.
+        if any(back_cells[y][2] is not None and back_cells[y][2][3].get("NPCBarrier") for y in range(9,22)):
+            errors.append("Roosthaven Coop map: NPCBarrier doorway property repeats in lower floor column x=2")
 except Exception as exc:
     errors.append(f"Roosthaven Coop map: missing or invalid expanded tBIN: {exc}")
 meta=load_json(ROOT/"References"/"Coop3.json")

@@ -163,6 +163,9 @@ def generate_map():
                 # at x=8 which caused a repeating vertical hay-like column.
                 row=json.loads(json.dumps(old[9]))
                 row[8]=json.loads(json.dumps(floor_tile))
+                # x=2 is the vanilla doorway column and carries an NPCBarrier
+                # property; do not repeat it down the whole inserted floor.
+                row[2]=json.loads(json.dumps(floor_tile))
                 added.append(row)
             elif name in ("Buildings","Front"):
                 # Extend the plain vanilla side-wall edge tiles down both sides.
@@ -179,12 +182,36 @@ def generate_map():
     for offset,row in enumerate(hay):
         back["rows"][19+offset][14:23]=row
 
-    # Scatter the vanilla hay-floor tuft tile through the expanded floor,
-    # so hay is present throughout the new room rather than only in one pile.
-    for y in range(9,22):
-        for x in range(2,21):
-            if (x*7 + y*5) % 13 == 0 and not (9 <= x <= 13 and y >= 19):
-                back["rows"][y][x]=json.loads(json.dumps(hay_scatter))
+    # The vanilla Coop3 Front layer has a wall-edge row at y=8 (the bottom wall
+    # of the original 10-row room). Row insertion happens below it, so it was
+    # left floating across the middle of the expanded room as a large stray
+    # line with a gap at x=2. Replace it with the plain side-wall row above it.
+    front=m["layers"]["Front"]["rows"]
+    front[8]=[json.loads(json.dumps(tile)) for tile in front[7]]
+
+    # Scatter real vanilla hay artwork (never the plank-seam tile index 54).
+    # Clump templates are copied from vanilla hay already in the Back layer.
+    plain_floor={12,52,53,54,55,56}
+    def clone(t): return json.loads(json.dumps(t))
+    clump2=[[clone(t) for t in back["rows"][r][1:3]] for r in (4,5)]
+    clump3=[[clone(t) for t in back["rows"][r][8:11]] for r in (7,8)]
+    tuft=clone(back["rows"][21][16])
+    if tuft.get("index")!=22:
+        raise ValueError("expected vanilla hay tuft tile 22 in the relocated hay stack")
+    def place(x,y,block):
+        for dy,row in enumerate(block):
+            for dx,tile in enumerate(row):
+                cur=back["rows"][y+dy][x+dx]
+                if cur is None or cur.get("sheet")!="Coop" or cur.get("index") not in plain_floor or cur.get("props"):
+                    raise ValueError(f"hay placement at {x+dx},{y+dy} would overwrite a non-floor tile")
+                back["rows"][y+dy][x+dx]=clone(tile)
+    # Keep clear of the trough rows (<=4), the exit aisle (x9-13,y19-21) and
+    # the relocated hay stack (x14-22,y19-21).
+    for x,y in ((3,11),(7,16),(18,12),(12,14)): place(x,y,clump2)
+    for x,y in ((14,10),(4,19),(17,16)): place(x,y,clump3)
+    for x,y in ((8,9),(11,11),(20,10),(2,14),(15,13),(9,18),(6,13),(19,15),
+                (13,17),(21,18),(5,22-1),(14,6),(20,5),(5,6),(16,8)):
+        place(x,y,[[tuft]])
 
     # Close the former bottom-left entrance completely. Rebuild a continuous
     # vanilla bottom wall, then place the three-tile centered doorway.
@@ -215,7 +242,7 @@ def generate_map():
     target=PACK/"assets/maps/RoosthavenCoop.tbin.zlib"
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_bytes(zlib.compress(raw,9))
-    print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes; 23x23 continuous Coop room, centered doorway, hay inside bounds")
+    print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes; 23x23 continuous Coop room, centered doorway, stray mid-room wall line removed, real hay scattered")
  
 def generate_sprite():
     """Extend the genuine vanilla Coop texture to the Grand Barn's 9-tile width."""
