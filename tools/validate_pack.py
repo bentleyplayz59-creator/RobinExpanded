@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static validation for the RobinExpanded Content Patcher pack."""
+"""Static validation for the integrated RobinExpanded SMAPI mod."""
 import io
 import json
 import struct
@@ -134,13 +134,36 @@ content = load_json(PACK / "content.json")
 i18n = load_json(PACK / "i18n" / "default.json")
 
 if manifest:
-    for key in ("Name", "Author", "Version", "UniqueID", "ContentPackFor"):
+    for key in ("Name", "Author", "Version", "UniqueID", "EntryDll", "MinimumApiVersion"):
         if key not in manifest:
             errors.append(f"manifest.json: missing {key}")
     if manifest.get("UniqueID") != "BentleyPlayz.RobinExpanded":
         errors.append("manifest.json: unexpected UniqueID")
-    if manifest.get("ContentPackFor", {}).get("UniqueID") != "Pathoschild.ContentPatcher":
-        errors.append("manifest.json: missing Content Patcher dependency")
+    if manifest.get("EntryDll") != "RobinExpanded.dll":
+        errors.append("manifest.json: EntryDll must be RobinExpanded.dll")
+    if "ContentPackFor" in manifest:
+        errors.append("manifest.json: integrated SMAPI mod must not declare ContentPackFor")
+    if not (PACK / "RobinExpanded.csproj").is_file():
+        errors.append("RobinExpanded.csproj: missing SMAPI code project")
+    if not (PACK / "ModEntry.cs").is_file():
+        errors.append("ModEntry.cs: missing integrated SMAPI entry point")
+
+generated_buildings = load_json(PACK / "assets" / "data" / "buildings.json")
+if generated_buildings:
+    expected_ids = {"BentleyPlayz.RobinExpanded_GrandBarn", "BentleyPlayz.RobinExpanded_RoosthavenCoop"}
+    if set(generated_buildings) != expected_ids:
+        errors.append("assets/data/buildings.json: expected Grand Barn and Roosthaven Coop entries")
+    for building_id, expected_upgrade, expected_type in [
+        ("BentleyPlayz.RobinExpanded_GrandBarn", "Deluxe Barn", "Barn"),
+        ("BentleyPlayz.RobinExpanded_RoosthavenCoop", "Deluxe Coop", "Coop"),
+    ]:
+        record = generated_buildings.get(building_id, {})
+        if record.get("BuildingToUpgrade") != expected_upgrade:
+            errors.append(f"{building_id}: incorrect BuildingToUpgrade")
+        if expected_type not in record.get("ValidOccupantTypes", []):
+            errors.append(f"{building_id}: missing ValidOccupantTypes entry {expected_type}")
+else:
+    errors.append("assets/data/buildings.json: generated typed building data is missing")
 
 entry = None
 map_patch = None
@@ -357,8 +380,8 @@ if coop_entry:
         errors.append("Roosthaven Coop: Deluxe Coop fixture relocation vectors must use Vector2 objects and retain vanilla positions")
 
     expected_layers = [
-        ({"X": 0, "Y": 112, "Width": 24, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -13}),
-        ({"X": 24, "Y": 112, "Width": 24, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -13}),
+        ({"X": 32, "Y": 112, "Width": 32, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
     ]
     layers = coop_entry.get("DrawLayers", [])
     if len(layers) != len(expected_layers):
@@ -447,5 +470,5 @@ if errors:
         print(f"::error::{error}", flush=True)
     sys.exit(1)
 
-print("Static validation passed: Grand Barn and Roosthaven Coop data, maps, vanilla references, exterior sprites, animal doors, incubator, and feed hopper.")
+print("Static validation passed: integrated SMAPI mod manifest/source, building data, maps, vanilla references, exterior sprites, animal doors, incubator, and feed hopper.")
 print("Android in-game testing is still required.")
