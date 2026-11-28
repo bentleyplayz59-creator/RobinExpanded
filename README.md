@@ -1,30 +1,36 @@
 # Robin Expanded
 
-A Stardew Valley Content Patcher pack by Bentley Playz.
+A single-folder Stardew Valley SMAPI mod by Bentley Playz.
 
-The pack adds the **Grand Barn**, an upgrade from the vanilla Deluxe Barn. It uses a custom 9x4 exterior and an expanded 35x23 barn interior based on the supplied vanilla Barn3 map. It supports up to 20 barn animals, pregnancy, and 600 hay capacity. The feed hopper is placed inside the building.
+Robin Expanded adds two animal-building upgrades:
+- **Grand Barn**, an upgrade from the vanilla Deluxe Barn with a 9x4 exterior, expanded 35x23 AnimalHouse interior, 20 Barn occupants, pregnancy support, and 600 hay capacity.
+- **Roosthaven Coop**, an upgrade from the vanilla Deluxe Coop with a 9x4 exterior, expanded 23x23 AnimalHouse interior, and 20 Coop occupants.
 
 ## Requirements
 
 - Stardew Valley 1.6
 - SMAPI 4.0.0 or newer
-- Content Patcher 2.5.0 or newer
+
+Content Patcher is no longer required. Robin Expanded is one integrated SMAPI code mod; its C# entry point uses SMAPI's Content API to load the existing maps and textures and apply the building definitions from `content.json`. There is no separate companion mod or separately installed content pack.
 
 ## Install
 
-Extract the `RobinExpanded` folder into the game's `Mods` folder.
+Extract the single `RobinExpanded` folder into the game's `Mods` folder. The folder contains the manifest, compiled `RobinExpanded.dll`, content definition, translations, and assets.
 
-## Map assets
+## Automatic diagnostics
 
-The custom interior is packaged as `assets/maps/GrandBarn.tbin`. It references the game's existing `coopTiles` and `paths` tilesheets; those vanilla assets are not redistributed.
+When a save finishes loading, Robin Expanded automatically:
+- checks its manifest, `content.json`, generated building data, maps, and textures;
+- reads the effective loaded `Data/Buildings` and `Data/FarmAnimals` assets;
+- checks the Grand Barn and Roosthaven Coop upgrade chains, occupant types, AnimalHouse map types, and animal purchase requirements;
+- exports the effective data and a diagnostic report into `RobinExpanded/diagnostics/`.
 
-## Testing
+Run `robinexpanded diagnose` in the SMAPI console to repeat the inspection manually.
 
-GitHub Actions validates and packages the Content Patcher pack. Android/SMAPI in-game testing is still required before the building and interior are considered fully verified.
+The report files are:
+- `diagnostics/latest_report.txt`
+- `diagnostics/latest_report.json`
+- `diagnostics/Data_Buildings.json`
+- `diagnostics/Data_FarmAnimals.json`
 
-## Buildings
-
-- **Grand Barn** — an upgrade from the Deluxe Barn with room for 20 barn animals.
-- **Roosthaven Coop** — an upgrade from the Deluxe Coop with a 9×4-tile exterior, expanded 23×23 interior, and room for 20 coop animals. It retains the vanilla incubator, feed hopper, Coop animal type, and non-pregnancy behavior.
-
-The Roosthaven Coop interior is expanded from the supplied vanilla Coop3 map reference. The installable pack uses the game's vanilla `coopTiles` and `paths` tilesheets rather than bundling duplicate game assets.
+Diagnostics are read-only. They do not edit the save or silently rewrite game data. Static CI validation and a successful DLL build do not replace Android in-game testing.
