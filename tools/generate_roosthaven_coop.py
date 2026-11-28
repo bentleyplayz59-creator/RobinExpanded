@@ -143,82 +143,53 @@ def generate_map():
     print(f"Generated {target.relative_to(ROOT)}: {len(raw)} raw bytes")
 
 def generate_sprite():
-    if not IMAGE_REF.is_file(): raise FileNotFoundError(IMAGE_REF)
-    header=IMAGE_REF.read_bytes()[:24]
-    if header[:8]!=bytes((137,80,78,71,13,10,26,10)): raise ValueError("Coop.png reference is not PNG")
-    rw,rh=struct.unpack(">II",header[16:24])
+    """Extend the genuine vanilla Coop texture to the Grand Barn's 9-tile width."""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise RuntimeError("Pillow is required to resize the original vanilla Coop texture") from exc
+
+    if not IMAGE_REF.is_file():
+        raise FileNotFoundError(IMAGE_REF)
+
     vanilla=json.loads((REF/"Buildings.json").read_text())
-    if rw < vanilla["Coop"]["SourceRect"]["Width"] or rh < vanilla["Coop"]["SourceRect"]["Height"]:
-        raise ValueError("Coop.png is smaller than the vanilla Coop source rectangle")
-    if vanilla["Coop"]["Size"]!=[6,3] or vanilla["Coop"]["HumanDoor"]!=[1,2]:
+    coop=vanilla["Coop"]
+    source_rect=coop["SourceRect"]
+    if coop["Size"] != [6,3] or coop["HumanDoor"] != [1,2]:
         raise ValueError("vanilla Coop exterior layout reference changed")
-    # Indexed pixel-art palette based on the reference coop's timber, roof, and green trim.
-    palette=[(0,0,0,0),(45,27,18,255),(67,39,25,255),(112,64,31,255),(138,81,38,255),(169,104,46,255),(193,132,60,255),(224,173,82,255),(116,64,24,255),(154,87,34,255),(189,122,50,255),(69,97,42,255),(109,132,56,255),(232,196,107,255),(91,70,50,255),(33,21,15,255)]
-    w,h=144,128; px=bytearray(w*h)
-    def put(x,y,c):
-        if 0<=x<w and 0<=y<h: px[y*w+x]=c
-    def rect(x,y,ww,hh,c):
-        for yy in range(y,y+hh):
-            for xx in range(x,x+ww): put(xx,yy,c)
-    def line(x0,y0,x1,y1,c):
-        dx,sx=abs(x1-x0),1 if x0<x1 else -1; dy,sy=-abs(y1-y0),1 if y0<y1 else -1; err=dx+dy
-        while True:
-            put(x0,y0,c)
-            if (x0,y0)==(x1,y1): break
-            e=2*err
-            if e>=dy: err+=dy; x0+=sx
-            if e<=dx: err+=dx; y0+=sy
-    def poly(points,c):
-        for y in range(min(p[1] for p in points),max(p[1] for p in points)+1):
-            xs=[]
-            for j,(x1,y1) in enumerate(points):
-                x2,y2=points[(j+1)%len(points)]
-                if (y1<=y<y2) or (y2<=y<y1): xs.append(x1+(y-y1)*(x2-x1)/(y2-y1))
-            xs.sort()
-            for j in range(0,len(xs)-1,2):
-                for x in range(int(xs[j]+0.999),int(xs[j+1])+1): put(x,y,c)
-    def frame(x,y,ww,hh,a,b):
-        rect(x,y,ww,hh,a); rect(x+2,y+2,ww-4,hh-4,b)
-    def window(x):
-        frame(x,69,18,19,2,7); rect(x+4,73,10,11,13); rect(x+8,73,2,11,2)
-        rect(x+4,78,10,2,2); rect(x+5,74,3,3,7)
-    def door(x,y,ww,hh):
-        frame(x,y,ww,hh,1,4); rect(x+4,y+4,ww-8,hh-8,3)
-        for xx in range(x+7,x+ww-4,7): line(xx,y+5,xx,y+hh-5,5)
-        line(x+4,y+hh//2,x+ww-4,y+hh//2,2); rect(x+ww-7,y+hh//2-1,2,3,7)
-    rect(4,106,136,6,2)
-    poly([(3,57),(67,5),(77,5),(141,57),(134,65),(72,18),(10,65)],1)
-    poly([(9,55),(69,10),(75,10),(135,55),(128,61),(72,20),(16,61)],9)
-    for y in range(18,54,7):
-        span=(y-10)*1.27; line(max(9,int(72-span)),y,min(135,int(72+span)),y,10)
-        for x in range(max(13,int(72-span+5)),min(131,int(72+span)),13): line(x,y-2,x+5,y-2,8)
-    line(72,8,72,53,2); line(69,10,12,55,10); line(75,10,132,55,10)
-    poly([(17,56),(72,22),(127,56)],4)
-    for y in range(34,55,7): line(34-(y-34),y,110+(y-34),y,5)
-    rect(16,55,112,56,1); rect(19,58,106,50,4)
-    for x in range(23,124,10): line(x,59,x,106,3); line(x+2,60,x+2,105,5)
-    rect(16,55,112,6,11); rect(18,57,108,2,12); rect(16,62,5,44,2); rect(123,62,5,44,2)
-    for x in range(25,120,24): rect(x,62,3,42,5); line(x+1,64,x+1,102,6)
-    window(28); window(98); rect(44,76,32,35,2); door(48,78,24,33)
-    rect(51,81,18,26,4); line(60,82,60,105,3); rect(66,93,2,3,7)
-    rect(92,91,22,20,2); rect(95,94,16,16,3)
-    for x in range(97,111,4): line(x,95,x,108,5)
-    rect(84,61,16,5,11); rect(86,62,12,2,12); rect(60,29,24,5,2); rect(63,31,18,2,7)
-    rect(69,25,6,8,5); rect(70,26,4,5,7); line(24,62,44,77,2); line(120,62,100,77,2)
-    rect(14,103,116,5,2); rect(17,108,110,4,14)
-    for x in range(20,126,16): rect(x,108,8,2,5)
-    rect(66,39,12,10,2); rect(68,41,8,6,13); line(72,41,72,47,2); line(68,44,76,44,2)
-    rect(0,112,16,16,1); rect(2,114,12,12,4)
-    for y in range(116,126,4): line(3,y,12,y,5)
-    rect(12,119,2,2,7); rect(16,112,16,16,2); rect(18,114,12,12,15)
-    rect(18,114,3,12,5); rect(21,114,2,12,3); rect(24,114,6,12,2); rect(19,119,2,2,7)
-    scan=b"".join(b"\0"+bytes(px[y*w:(y+1)*w]) for y in range(h))
-    def chunk(kind,data): return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
-    ihdr=struct.pack(">IIBBBBB",w,h,8,3,0,0,0)
-    plte=bytes(c for rgba in palette for c in rgba[:3]); trns=bytes([0]+[255]*15)
-    png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",ihdr)+chunk(b"PLTE",plte)+chunk(b"tRNS",trns)+chunk(b"IDAT",zlib.compress(scan,9))+chunk(b"IEND",b"")
-    target=PACK/"assets/buildings/RoosthavenCoop.png"; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(png)
-    print(f"Generated {target.relative_to(ROOT)}: {w}x{h}")
+    if (source_rect["X"],source_rect["Y"],source_rect["Width"],source_rect["Height"]) != (0,0,96,112):
+        raise ValueError(f"unexpected vanilla Coop source rectangle: {source_rect}")
+
+    with Image.open(IMAGE_REF) as original:
+        original.load()
+        if original.size != (128,128):
+            raise ValueError(f"expected original vanilla Coop.png to be 128x128, got {original.size}")
+        # The 96x112 rectangle is the actual vanilla building. Enlarge only
+        # that artwork horizontally to 144x112, using nearest-neighbour pixel
+        # scaling so no new shapes, colors, or hand-drawn details are introduced.
+        building=original.crop((0,0,96,112)).convert("RGBA")
+        enlarged=building.resize((144,112),Image.Resampling.NEAREST)
+        # Keep the vanilla animal-door frames byte-for-byte in their original
+        # 16x16 positions; BuildingData draws these from y=112.
+        result=Image.new("RGBA",(144,128),(0,0,0,0))
+        result.alpha_composite(enlarged,(0,0))
+        door_frames=original.crop((0,112,32,128)).convert("RGBA")
+        result.alpha_composite(door_frames,(0,112))
+
+    target=PACK/"assets/buildings/RoosthavenCoop.png"
+    target.parent.mkdir(parents=True,exist_ok=True)
+    result.save(target,optimize=True)
+    with Image.open(target) as check:
+        if check.size != (144,128):
+            raise ValueError(f"generated Coop texture has wrong dimensions: {check.size}")
+        # Verify that the output building is exactly the nearest-neighbour
+        # enlargement of the real vanilla source, not a recreated drawing.
+        expected=building.resize((144,112),Image.Resampling.NEAREST)
+        if check.convert("RGBA").crop((0,0,144,112)).tobytes() != expected.tobytes():
+            raise ValueError("generated Coop exterior differs from the scaled vanilla source")
+        if check.convert("RGBA").crop((0,112,32,128)).tobytes() != door_frames.tobytes():
+            raise ValueError("vanilla Coop animal-door frames were not preserved")
+    print(f"Generated {target.relative_to(ROOT)} from original vanilla Coop.png: 96x112 -> 144x112 (nearest-neighbour), original door frames preserved")
 
 if __name__=="__main__":
     try:
