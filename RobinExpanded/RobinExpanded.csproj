@@ -12,4 +12,9 @@
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.3.2" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="content.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="i18n/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="assets/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
