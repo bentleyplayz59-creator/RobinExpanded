@@ -192,15 +192,15 @@
           "Texture": "Mods/{{ModId}}/RoosthavenCoop",
           "Skins": [],
           "DrawShadow": true,
-          "UpgradeSignTile": [
-            4,
-            2
-          ],
+          "UpgradeSignTile": {
+            "X": 4,
+            "Y": 2
+          },
           "UpgradeSignHeight": 18,
-          "Size": [
-            9,
-            4
-          ],
+          "Size": {
+            "X": 9,
+            "Y": 4
+          },
           "FadeWhenBehind": true,
           "SourceRect": {
             "X": 0,
@@ -208,14 +208,14 @@
             "Width": 144,
             "Height": 112
           },
-          "SeasonOffset": [
-            0,
-            0
-          ],
-          "DrawOffset": [
-            0,
-            0
-          ],
+          "SeasonOffset": {
+            "X": 0,
+            "Y": 0
+          },
+          "DrawOffset": {
+            "X": 0,
+            "Y": 0
+          },
           "SortTileOffset": 0,
           "CollisionMap": null,
           "AdditionalPlacementTiles": null,
@@ -240,14 +240,14 @@
           ],
           "BuildingToUpgrade": "Deluxe Coop",
           "MagicalConstruction": false,
-          "BuildMenuDrawOffset": [
-            0,
-            0
-          ],
-          "HumanDoor": [
-            3,
-            3
-          ],
+          "BuildMenuDrawOffset": {
+            "X": 0,
+            "Y": 0
+          },
+          "HumanDoor": {
+            "X": 3,
+            "Y": 3
+          },
           "AnimalDoor": {
             "X": 6,
             "Y": 3,
@@ -269,50 +269,50 @@
           "IndoorItemMoves": [
             {
               "Id": "Default_KeepAlongWall_Top",
-              "Source": [
-                14,
-                4
-              ],
-              "Destination": [
-                20,
-                4
-              ],
-              "Size": [
-                1,
-                1
-              ],
+              "Source": {
+                "X": 14,
+                "Y": 4
+              },
+              "Destination": {
+                "X": 20,
+                "Y": 4
+              },
+              "Size": {
+                "X": 1,
+                "Y": 1
+              },
               "UnlessItemId": null
             },
             {
               "Id": "Default_KeepAlongWall_Middle",
-              "Source": [
-                14,
-                7
-              ],
-              "Destination": [
-                21,
-                7
-              ],
-              "Size": [
-                1,
-                1
-              ],
+              "Source": {
+                "X": 14,
+                "Y": 7
+              },
+              "Destination": {
+                "X": 21,
+                "Y": 7
+              },
+              "Size": {
+                "X": 1,
+                "Y": 1
+              },
               "UnlessItemId": null
             },
             {
               "Id": "Default_KeepAlongWall_Bottom",
-              "Source": [
-                14,
-                8
-              ],
-              "Destination": [
-                21,
-                8
-              ],
-              "Size": [
-                1,
-                1
-              ],
+              "Source": {
+                "X": 14,
+                "Y": 8
+              },
+              "Destination": {
+                "X": 21,
+                "Y": 8
+              },
+              "Size": {
+                "X": 1,
+                "Y": 1
+              },
               "UnlessItemId": null
             }
           ],
@@ -320,20 +320,20 @@
             {
               "Id": "Default_FeedHopper",
               "ItemId": "(BC)99",
-              "Tile": [
-                3,
-                3
-              ],
+              "Tile": {
+                "X": 3,
+                "Y": 3
+              },
               "Indestructible": true,
               "ClearTile": true
             },
             {
               "Id": "Default_Incubator",
               "ItemId": "(BC)101",
-              "Tile": [
-                2,
-                3
-              ],
+              "Tile": {
+                "X": 2,
+                "Y": 3
+              },
               "Indestructible": true,
               "ClearTile": true
             }
@@ -351,10 +351,10 @@
           "ActionTiles": [
             {
               "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor",
-              "Tile": [
-                6,
-                3
-              ],
+              "Tile": {
+                "X": 6,
+                "Y": 3
+              },
               "Action": "BuildingToggleAnimalDoor"
             }
           ],
@@ -370,20 +370,20 @@
                 "Width": 16,
                 "Height": 16
               },
-              "DrawPosition": [
-                96,
-                96
-              ],
+              "DrawPosition": {
+                "X": 96,
+                "Y": 96
+              },
               "DrawInBackground": false,
               "SortTileOffset": 0.02,
               "OnlyDrawIfChestHasContents": null,
               "FrameDuration": 90,
               "FrameCount": 1,
               "FramesPerRow": -1,
-              "AnimalDoorOffset": [
-                0,
-                -13
-              ]
+              "AnimalDoorOffset": {
+                "X": 0,
+                "Y": -13
+              }
             },
             {
               "Id": "{{ModId}}_RoosthavenCoop_AnimalDoorOpen",
@@ -394,20 +394,20 @@
                 "Width": 16,
                 "Height": 16
               },
-              "DrawPosition": [
-                96,
-                96
-              ],
+              "DrawPosition": {
+                "X": 96,
+                "Y": 96
+              },
               "DrawInBackground": false,
               "SortTileOffset": 1,
               "OnlyDrawIfChestHasContents": null,
               "FrameDuration": 90,
               "FrameCount": 1,
               "FramesPerRow": -1,
-              "AnimalDoorOffset": [
-                0,
-                0
-              ]
+              "AnimalDoorOffset": {
+                "X": 0,
+                "Y": 0
+              }
             }
           ],
           "CustomFields": null
