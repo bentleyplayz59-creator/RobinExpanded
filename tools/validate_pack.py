@@ -373,7 +373,7 @@ if coop_entry:
 
     action_tiles = coop_entry.get("ActionTiles", [])
     action = next((x for x in action_tiles if x.get("Action") == "BuildingToggleAnimalDoor"), None)
-    if not action or action.get("Tile") != {"X": 6, "Y": 3} or not vector_object(action.get("Tile")):
+    if not action or action.get("Tile") != {"X": 3, "Y": 2} or not vector_object(action.get("Tile")):
         errors.append("Roosthaven Coop: animal-door toggle action tile must use Vector2 object form at (3,2)")
 
     vanilla_refs = load_json(ROOT / "References" / "Buildings.json")
