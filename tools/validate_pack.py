@@ -394,17 +394,35 @@ try:
     coop_data=zlib.decompress((PACK/"assets"/"maps"/"RoosthavenCoop.tbin.zlib").read_bytes())
     coop_id,coop_props,coop_sheets,coop_layers=read_tbin_map(coop_data)
     if coop_id!="RoosthavenCoop": errors.append("Roosthaven Coop map: incorrect map ID")
-    if coop_props.get("Warp")!="4 22 Farm 21 11": errors.append("Roosthaven Coop map: entrance warp is misaligned")
+    if coop_props.get("Warp")!="11 22 Farm 21 11": errors.append("Roosthaven Coop map: centered bottom exit warp is misaligned")
     if coop_props.get("ProduceArea")!="2 4 19 18": errors.append("Roosthaven Coop map: expanded produce area missing")
     if set(coop_layers)!={"Back","Buildings","Front","Paths"}: errors.append("Roosthaven Coop map: expected four vanilla layers")
     for lid,layer in coop_layers.items():
         if layer["size"]!=(23,23): errors.append(f"Roosthaven Coop map: {lid} layer must be 23x23")
     for sid,expected in {"Coop":("coopTiles",(4,19),(16,16)),"p":("paths",(4,6),(16,16))}.items():
         if coop_sheets.get(sid)!=expected: errors.append(f"Roosthaven Coop map: incorrect vanilla tilesheet {sid}")
+    back_cells=coop_layers.get("Back",{}).get("cells",[])
+    if len(back_cells)==23:
+        for y,row in enumerate(back_cells):
+            if any(row[x] is None for x in range(1,22)):
+                errors.append(f"Roosthaven Coop map: floor has a gap on Back row {y}")
+                break
+        if any(back_cells[y][8] is not None and back_cells[y][8][0]=="Coop" and back_cells[y][8][1]==21 for y in range(9,22)):
+            errors.append("Roosthaven Coop map: stray repeated decorative tile remains in the lower floor")
     for y in range(9,22):
         for lid in ("Buildings","Front"):
             row=coop_layers[lid]["cells"][y]
-            if row[0] is None or row[22] is None: errors.append(f"Roosthaven Coop map: {lid} side wall missing at row {y}"); break
+            if row[0] is None or row[22] is None:
+                errors.append(f"Roosthaven Coop map: {lid} side wall missing at row {y}")
+                break
+    if all(name in coop_layers for name in ("Buildings","Front","Paths")):
+        for lid in ("Buildings","Front"):
+            row=coop_layers[lid]["cells"][22]
+            if row[11] is not None:
+                errors.append(f"Roosthaven Coop map: centered bottom doorway is blocked on {lid}")
+        threshold=coop_layers["Paths"]["cells"][22][11]
+        if not threshold or threshold[0]!="p" or threshold[1]!=8:
+            errors.append("Roosthaven Coop map: centered bottom doorway threshold is missing")
 except Exception as exc:
     errors.append(f"Roosthaven Coop map: missing or invalid expanded tBIN: {exc}")
 meta=load_json(ROOT/"References"/"Coop3.json")
