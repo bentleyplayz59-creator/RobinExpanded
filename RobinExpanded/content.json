@@ -8,12 +8,6 @@
       "FromFile": "assets/buildings/GrandBarn.png"
     },
     {
-      "LogName": "Load movable Grand Barn animal door panels",
-      "Action": "Load",
-      "Target": "Mods/{{ModId}}/GrandBarnDoors",
-      "FromFile": "assets/buildings/GrandBarnDoors.png"
-    },
-    {
       "LogName": "Load expanded Grand Barn interior map",
       "Action": "Load",
       "Target": "Maps/{{ModId}}_GrandBarn",
@@ -28,6 +22,12 @@
           "Name": "{{i18n:GrandBarn.Name}}",
           "Description": "{{i18n:GrandBarn.Description}}",
           "Texture": "Mods/{{ModId}}/GrandBarn",
+          "SourceRect": {
+            "X": 0,
+            "Y": 0,
+            "Width": 144,
+            "Height": 112
+          },
           "Builder": "Robin",
           "BuildCost": 40000,
           "BuildMaterials": [
@@ -58,7 +58,7 @@
             "X": 6,
             "Y": 3,
             "Width": 2,
-            "Height": 2
+            "Height": 1
           },
           "AnimalDoorOpenDuration": 0.4,
           "AnimalDoorCloseDuration": 0.6,
@@ -66,38 +66,80 @@
           "AnimalDoorCloseSound": "doorCreakReverse",
           "DrawLayers": [
             {
-              "Id": "{{ModId}}_GrandBarnAnimalDoorLeft",
-              "Texture": "Mods/{{ModId}}/GrandBarnDoors",
+              "Id": "{{ModId}}_GrandBarnAnimalDoorBottom",
               "SourceRect": {
                 "X": 0,
-                "Y": 0,
-                "Width": 16,
-                "Height": 32
+                "Y": 112,
+                "Width": 32,
+                "Height": 16
               },
-              "DrawPosition": "96, 80",
+              "DrawPosition": [
+                96,
+                96
+              ],
               "DrawInBackground": false,
               "SortTileOffset": 0.02,
-              "AnimalDoorOffset": {
-                "X": -16,
-                "Y": 0
-              }
+              "AnimalDoorOffset": [
+                0,
+                -19
+              ]
             },
             {
-              "Id": "{{ModId}}_GrandBarnAnimalDoorRight",
-              "Texture": "Mods/{{ModId}}/GrandBarnDoors",
+              "Id": "{{ModId}}_GrandBarnAnimalDoorTop",
               "SourceRect": {
-                "X": 16,
-                "Y": 0,
-                "Width": 16,
-                "Height": 32
+                "X": 0,
+                "Y": 112,
+                "Width": 32,
+                "Height": 12
               },
-              "DrawPosition": "112, 80",
+              "DrawPosition": [
+                96,
+                84
+              ],
               "DrawInBackground": false,
               "SortTileOffset": 0.02,
-              "AnimalDoorOffset": {
-                "X": 16,
-                "Y": 0
-              }
+              "AnimalDoorOffset": [
+                0,
+                -19
+              ]
+            },
+            {
+              "Id": "{{ModId}}_GrandBarnAnimalDoorOpenTop",
+              "SourceRect": {
+                "X": 32,
+                "Y": 112,
+                "Width": 32,
+                "Height": 16
+              },
+              "DrawPosition": [
+                96,
+                80
+              ],
+              "DrawInBackground": false,
+              "SortTileOffset": 1,
+              "AnimalDoorOffset": [
+                0,
+                0
+              ]
+            },
+            {
+              "Id": "{{ModId}}_GrandBarnAnimalDoorOpenBottom",
+              "SourceRect": {
+                "X": 64,
+                "Y": 112,
+                "Width": 32,
+                "Height": 16
+              },
+              "DrawPosition": [
+                96,
+                96
+              ],
+              "DrawInBackground": false,
+              "SortTileOffset": 1,
+              "AnimalDoorOffset": [
+                0,
+                0
+              ]
             }
           ],
           "ActionTiles": [
