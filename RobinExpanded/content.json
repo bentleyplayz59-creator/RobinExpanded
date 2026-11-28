@@ -14,6 +14,18 @@
       "FromFile": "assets/maps/GrandBarn.tbin"
     },
     {
+      "LogName": "Load Roosthaven Coop exterior texture",
+      "Action": "Load",
+      "Target": "Mods/{{ModId}}/RoosthavenCoop",
+      "FromFile": "assets/buildings/RoosthavenCoop.png"
+    },
+    {
+      "LogName": "Load expanded Roosthaven Coop interior map",
+      "Action": "Load",
+      "Target": "Maps/{{ModId}}_RoosthavenCoop",
+      "FromFile": "assets/maps/RoosthavenCoop.tbin"
+    },
+    {
       "LogName": "Grand Barn building data",
       "Action": "EditData",
       "Target": "Data/Buildings",
@@ -172,6 +184,233 @@
           ],
           "AllowAnimalPregnancy": true,
           "HayCapacity": 600
+        },
+        "{{ModId}}_RoosthavenCoop": {
+          "Name": "{{i18n:RoosthavenCoop.Name}}",
+          "NameForGeneralType": "[LocalizedText Strings\\Buildings:Coop_Name]",
+          "Description": "{{i18n:RoosthavenCoop.Description}}",
+          "Texture": "Mods/{{ModId}}/RoosthavenCoop",
+          "Skins": [],
+          "DrawShadow": true,
+          "UpgradeSignTile": [
+            4,
+            2
+          ],
+          "UpgradeSignHeight": 18,
+          "Size": [
+            9,
+            4
+          ],
+          "FadeWhenBehind": true,
+          "SourceRect": {
+            "X": 0,
+            "Y": 0,
+            "Width": 144,
+            "Height": 112
+          },
+          "SeasonOffset": [
+            0,
+            0
+          ],
+          "DrawOffset": [
+            0,
+            0
+          ],
+          "SortTileOffset": 0,
+          "CollisionMap": null,
+          "AdditionalPlacementTiles": null,
+          "BuildingType": null,
+          "Builder": "Robin",
+          "BuildCondition": null,
+          "BuildDays": 3,
+          "BuildCost": 30000,
+          "BuildMaterials": [
+            {
+              "ItemId": "(O)388",
+              "Amount": 600
+            },
+            {
+              "ItemId": "(O)390",
+              "Amount": 300
+            },
+            {
+              "ItemId": "(O)709",
+              "Amount": 100
+            }
+          ],
+          "BuildingToUpgrade": "Deluxe Coop",
+          "MagicalConstruction": false,
+          "BuildMenuDrawOffset": [
+            0,
+            0
+          ],
+          "HumanDoor": [
+            3,
+            3
+          ],
+          "AnimalDoor": {
+            "X": 6,
+            "Y": 3,
+            "Width": 1,
+            "Height": 1
+          },
+          "AnimalDoorOpenDuration": 0.3125,
+          "AnimalDoorOpenSound": "doorCreak",
+          "AnimalDoorCloseDuration": 0.3125,
+          "AnimalDoorCloseSound": "doorCreakReverse",
+          "NonInstancedIndoorLocation": null,
+          "IndoorMap": "{{ModId}}_RoosthavenCoop",
+          "IndoorMapType": "StardewValley.AnimalHouse",
+          "MaxOccupants": 20,
+          "ValidOccupantTypes": [
+            "Coop"
+          ],
+          "AllowAnimalPregnancy": false,
+          "IndoorItemMoves": [
+            {
+              "Id": "Default_KeepAlongWall_Top",
+              "Source": [
+                14,
+                4
+              ],
+              "Destination": [
+                20,
+                4
+              ],
+              "Size": [
+                1,
+                1
+              ],
+              "UnlessItemId": null
+            },
+            {
+              "Id": "Default_KeepAlongWall_Middle",
+              "Source": [
+                14,
+                7
+              ],
+              "Destination": [
+                21,
+                7
+              ],
+              "Size": [
+                1,
+                1
+              ],
+              "UnlessItemId": null
+            },
+            {
+              "Id": "Default_KeepAlongWall_Bottom",
+              "Source": [
+                14,
+                8
+              ],
+              "Destination": [
+                21,
+                8
+              ],
+              "Size": [
+                1,
+                1
+              ],
+              "UnlessItemId": null
+            }
+          ],
+          "IndoorItems": [
+            {
+              "Id": "Default_FeedHopper",
+              "ItemId": "(BC)99",
+              "Tile": [
+                3,
+                3
+              ],
+              "Indestructible": true,
+              "ClearTile": true
+            },
+            {
+              "Id": "Default_Incubator",
+              "ItemId": "(BC)101",
+              "Tile": [
+                2,
+                3
+              ],
+              "Indestructible": true,
+              "ClearTile": true
+            }
+          ],
+          "AddMailOnBuild": [
+            "incubator"
+          ],
+          "Metadata": {},
+          "ModData": {},
+          "HayCapacity": 0,
+          "Chests": null,
+          "DefaultAction": null,
+          "AdditionalTilePropertyRadius": 0,
+          "AllowsFlooringUnderneath": true,
+          "ActionTiles": [
+            {
+              "Id": "{{ModId}}_RoosthavenCoop_ToggleAnimalDoor",
+              "Tile": [
+                6,
+                3
+              ],
+              "Action": "BuildingToggleAnimalDoor"
+            }
+          ],
+          "TileProperties": [],
+          "ItemConversions": null,
+          "DrawLayers": [
+            {
+              "Id": "{{ModId}}_RoosthavenCoop_AnimalDoor",
+              "Texture": null,
+              "SourceRect": {
+                "X": 0,
+                "Y": 112,
+                "Width": 16,
+                "Height": 16
+              },
+              "DrawPosition": [
+                96,
+                96
+              ],
+              "DrawInBackground": false,
+              "SortTileOffset": 0.02,
+              "OnlyDrawIfChestHasContents": null,
+              "FrameDuration": 90,
+              "FrameCount": 1,
+              "FramesPerRow": -1,
+              "AnimalDoorOffset": [
+                0,
+                -13
+              ]
+            },
+            {
+              "Id": "{{ModId}}_RoosthavenCoop_AnimalDoorOpen",
+              "Texture": null,
+              "SourceRect": {
+                "X": 16,
+                "Y": 112,
+                "Width": 16,
+                "Height": 16
+              },
+              "DrawPosition": [
+                96,
+                96
+              ],
+              "DrawInBackground": false,
+              "SortTileOffset": 1,
+              "OnlyDrawIfChestHasContents": null,
+              "FrameDuration": 90,
+              "FrameCount": 1,
+              "FramesPerRow": -1,
+              "AnimalDoorOffset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "CustomFields": null
         }
       }
     }

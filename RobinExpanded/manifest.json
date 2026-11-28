@@ -1,8 +1,8 @@
 {
   "Name": "Robin Expanded",
   "Author": "Bentley Playz",
-  "Version": "0.1.4-alpha",
-  "Description": "Adds larger upgrade tiers for Robin's animal buildings. First tier: Grand Barn, an upgrade from the Deluxe Barn.",
+  "Version": "0.1.5-alpha",
+  "Description": "Adds larger upgrade tiers for Robin's animal buildings: the Grand Barn and Roosthaven Coop.",
   "UniqueID": "BentleyPlayz.RobinExpanded",
   "MinimumApiVersion": "4.0.0",
   "ContentPackFor": {

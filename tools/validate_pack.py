@@ -273,11 +273,78 @@ try:
 except Exception as exc:
     errors.append(f"GrandBarn map: missing or invalid compressed map: {exc}")
 
+
+# Roosthaven Coop: validate against the uploaded vanilla Coop references.
+coop_entry = None
+coop_map_patch = None
+coop_sprite_patch = None
+if content:
+    for change in content.get("Changes", []):
+        if change.get("Action") == "Load":
+            if change.get("Target") == "Maps/{{ModId}}_RoosthavenCoop":
+                coop_map_patch = change
+            if change.get("Target") == "Mods/{{ModId}}/RoosthavenCoop":
+                coop_sprite_patch = change
+        if change.get("Action") == "EditData" and change.get("Target") == "Data/Buildings":
+            coop_entry = change.get("Entries", {}).get("{{ModId}}_RoosthavenCoop")
+    if not coop_map_patch or coop_map_patch.get("FromFile") != "assets/maps/RoosthavenCoop.tbin":
+        errors.append("content.json: Roosthaven Coop map Load patch missing")
+    if not coop_sprite_patch or coop_sprite_patch.get("FromFile") != "assets/buildings/RoosthavenCoop.png":
+        errors.append("content.json: Roosthaven Coop exterior Load patch missing")
+if coop_entry:
+    expected = {"BuildingToUpgrade":"Deluxe Coop","IndoorMap":"{{ModId}}_RoosthavenCoop","IndoorMapType":"StardewValley.AnimalHouse","MaxOccupants":20,"Size":[9,4],"ValidOccupantTypes":["Coop"],"AllowAnimalPregnancy":False,"HumanDoor":[3,3],"AnimalDoor":{"X":6,"Y":3,"Width":1,"Height":1},"SourceRect":{"X":0,"Y":0,"Width":144,"Height":112},"HayCapacity":0}
+    for key,value in expected.items():
+        if coop_entry.get(key)!=value: errors.append(f"Roosthaven Coop: {key} must be {value!r}")
+    items=coop_entry.get("IndoorItems",[])
+    hopper=next((x for x in items if x.get("ItemId")=="(BC)99"),None)
+    incubator=next((x for x in items if x.get("ItemId")=="(BC)101"),None)
+    if not hopper or hopper.get("Tile")!=[3,3] or hopper.get("Indestructible") is not True: errors.append("Roosthaven Coop: vanilla feed hopper at [3,3] wasn't preserved")
+    if not incubator or incubator.get("Tile")!=[2,3] or incubator.get("Indestructible") is not True: errors.append("Roosthaven Coop: vanilla incubator at [2,3] wasn't preserved")
+    if coop_entry.get("AddMailOnBuild")!=["incubator"]: errors.append("Roosthaven Coop: incubator unlock mail wasn't preserved")
+    if len(coop_entry.get("IndoorItemMoves",[]))!=3: errors.append("Roosthaven Coop: Deluxe Coop fixture relocation rules weren't preserved")
+    if len(coop_entry.get("DrawLayers",[]))!=2: errors.append("Roosthaven Coop: expected closed/open animal-door layers")
+    if not any(x.get("Action")=="BuildingToggleAnimalDoor" for x in coop_entry.get("ActionTiles",[])): errors.append("Roosthaven Coop: animal-door toggle action tile missing")
+    vanilla_refs=load_json(ROOT/"References"/"Buildings.json")
+    deluxe_ref=vanilla_refs.get("Deluxe Coop",{}) if vanilla_refs else {}
+    if coop_entry.get("IndoorItems")!=deluxe_ref.get("IndoorItems"): errors.append("Roosthaven Coop: vanilla Deluxe Coop indoor items differ from reference")
+    if coop_entry.get("IndoorItemMoves")!=deluxe_ref.get("IndoorItemMoves"): errors.append("Roosthaven Coop: vanilla Deluxe Coop fixture moves differ from reference")
+coop_sprite=PACK/"assets"/"buildings"/"RoosthavenCoop.png"
+if not coop_sprite.is_file(): errors.append("RoosthavenCoop.png: missing")
+else:
+    data=coop_sprite.read_bytes()
+    if len(data)<24 or data[:8]!=bytes((137,80,78,71,13,10,26,10)): errors.append("RoosthavenCoop.png: invalid PNG")
+    else:
+        width,height=struct.unpack(">II",data[16:24])
+        if (width,height)!=(144,128): errors.append(f"RoosthavenCoop.png: expected 144x128, got {width}x{height}")
+try:
+    coop_data=zlib.decompress((PACK/"assets"/"maps"/"RoosthavenCoop.tbin.zlib").read_bytes())
+    coop_id,coop_props,coop_sheets,coop_layers=read_tbin_map(coop_data)
+    if coop_id!="RoosthavenCoop": errors.append("Roosthaven Coop map: incorrect map ID")
+    if coop_props.get("Warp")!="4 23 Farm 21 11": errors.append("Roosthaven Coop map: entrance warp is misaligned")
+    if coop_props.get("ProduceArea")!="2 4 19 18": errors.append("Roosthaven Coop map: expanded produce area missing")
+    if set(coop_layers)!={"Back","Buildings","Front","Paths"}: errors.append("Roosthaven Coop map: expected four vanilla layers")
+    for lid,layer in coop_layers.items():
+        if layer["size"]!=(23,23): errors.append(f"Roosthaven Coop map: {lid} layer must be 23x23")
+    for sid,expected in {"Coop":("coopTiles",(4,19),(16,16)),"p":("paths",(4,6),(16,16))}.items():
+        if coop_sheets.get(sid)!=expected: errors.append(f"Roosthaven Coop map: incorrect vanilla tilesheet {sid}")
+    for y in range(9,22):
+        for lid in ("Buildings","Front"):
+            row=coop_layers[lid]["cells"][y]
+            if row[0] is None or row[22] is None: errors.append(f"Roosthaven Coop map: {lid} side wall missing at row {y}"); break
+except Exception as exc:
+    errors.append(f"Roosthaven Coop map: missing or invalid expanded tBIN: {exc}")
+meta=load_json(ROOT/"References"/"Coop3.json")
+if not meta or meta.get("header",{}).get("formatVersion")!=5 or meta.get("content",{}).get("export")!="Coop3.tbin": errors.append("References/Coop3.json: source export metadata missing")
+try:
+    source=read_tbin_map((ROOT/"References"/"Coop3.tbin").read_bytes())
+    if source[0]!="Coop" or source[3].get("Back",{}).get("size")!=(23,10): errors.append("References/Coop3.tbin: original 23x10 source map wasn't preserved")
+except Exception as exc: errors.append(f"References/Coop3.tbin: invalid source reference: {exc}")
+
 if errors:
     print("VALIDATION FAILED")
     for error in errors:
         print(" -", error)
     sys.exit(1)
 
-print("Static validation passed: Grand Barn data, expanded 35x23 tBIN map, vanilla tilesheet references, feed hopper, sprite, and pack metadata.")
+print("Static validation passed: Grand Barn and Roosthaven Coop data, maps, vanilla references, exterior sprites, animal doors, incubator, and feed hopper.")
 print("Android in-game testing is still required.")
