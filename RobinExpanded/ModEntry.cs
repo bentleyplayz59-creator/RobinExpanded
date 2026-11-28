@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Text.Json;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewValley;
 using StardewValley.GameData.Buildings;
 using StardewValley.GameData.FarmAnimals;
 using xTile;
@@ -17,6 +18,7 @@ namespace RobinExpanded
         public string Name;
         public string Target;
         public string FromFile;
+        public bool RequiresGreenhouseUpgrade;
     }
 
     internal sealed class ModEntry : Mod
@@ -32,6 +34,7 @@ namespace RobinExpanded
             this.LoadDefinitions();
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
             helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
+            helper.Events.GameLoop.DayStarted += this.OnDayStarted;
             helper.ConsoleCommands.Add(
                 "robinexpanded",
                 "Run Robin Expanded diagnostics. Usage: robinexpanded diagnose",
@@ -74,7 +77,8 @@ namespace RobinExpanded
                             {
                                 Name = logName,
                                 Target = target,
-                                FromFile = fromFile.Replace('/', Path.DirectorySeparatorChar)
+                                FromFile = fromFile.Replace('/', Path.DirectorySeparatorChar),
+                                RequiresGreenhouseUpgrade = string.Equals(target, "Maps/Greenhouse", StringComparison.OrdinalIgnoreCase)
                             });
                         }
                         else if (string.Equals(action, "EditData", StringComparison.OrdinalIgnoreCase)
@@ -130,6 +134,9 @@ namespace RobinExpanded
                 if (!e.NameWithoutLocale.IsEquivalentTo(patch.Target))
                     continue;
 
+                if (patch.RequiresGreenhouseUpgrade && !this.IsGreenhouseUpgradeBuilt())
+                    continue;
+
                 string extension = Path.GetExtension(patch.FromFile);
                 if (string.Equals(extension, ".png", StringComparison.OrdinalIgnoreCase))
                     e.LoadFromModFile<Texture2D>(patch.FromFile, AssetLoadPriority.Medium);
@@ -153,7 +160,33 @@ namespace RobinExpanded
 
         private void OnSaveLoaded(object sender, SaveLoadedEventArgs e)
         {
+            this.ApplyExpandedGreenhouseMap();
             this.RunDiagnostics("automatic SaveLoaded");
+        }
+
+        private void OnDayStarted(object sender, DayStartedEventArgs e)
+        {
+            this.ApplyExpandedGreenhouseMap();
+        }
+
+        private bool IsGreenhouseUpgradeBuilt()
+        {
+            if (!Context.IsWorldReady) return false;
+            string id = this.ModManifest.UniqueID + "_GreenhouseUpgrade";
+            return Game1.getFarm().buildings.Any(building => string.Equals(building.buildingType.Value, id, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void ApplyExpandedGreenhouseMap()
+        {
+            if (!this.IsGreenhouseUpgradeBuilt()) return;
+            try
+            {
+                this.Helper.GameContent.InvalidateCache("Maps/Greenhouse");
+                var greenhouse = Game1.getLocationFromName("Greenhouse");
+                if (greenhouse != null) greenhouse.map = this.Helper.GameContent.Load<Map>("Maps/Greenhouse");
+                this.Monitor.Log("Applied expanded greenhouse map without replacing the shared Greenhouse location.", LogLevel.Info);
+            }
+            catch (Exception ex) { this.Monitor.Log($"Couldn't apply expanded greenhouse map: {ex}", LogLevel.Error); }
         }
 
         private void OnConsoleCommand(string command, string[] args)
@@ -196,7 +229,7 @@ namespace RobinExpanded
             string contentPath = Path.Combine(this.Helper.DirectoryPath, "content.json");
             bool contentExists = File.Exists(contentPath);
             AddCheck("content.json", contentExists, contentExists ? "found" : "missing");
-            AddCheck("Content definitions", this.BuildingEntries.Count == 2 && this.LoadPatches.Count >= 4,
+            AddCheck("Content definitions", this.BuildingEntries.Count == 3 && this.LoadPatches.Count >= 6,
                 $"loaded {this.BuildingEntries.Count} building entries and {this.LoadPatches.Count} asset loads");
 
             Dictionary<string, BuildingData> buildings = null;
@@ -232,6 +265,10 @@ namespace RobinExpanded
                 "Maps/" + this.ModManifest.UniqueID + "_GrandBarn", false, checks, AddCheck);
             this.CheckFileAndAsset("Roosthaven Coop interior", "assets/maps/RoosthavenCoop.tbin",
                 "Maps/" + this.ModManifest.UniqueID + "_RoosthavenCoop", false, checks, AddCheck);
+            this.CheckFileAndAsset("Expanded Greenhouse exterior", "assets/buildings/Greenhouse.png",
+                "Mods/" + this.ModManifest.UniqueID + "/Greenhouse", true, checks, AddCheck);
+            this.CheckFileAndAsset("Expanded Greenhouse interior", "assets/maps/Greenhouse.tbin",
+                "Maps/Greenhouse", false, checks, AddCheck);
 
             if (buildings != null)
             {
