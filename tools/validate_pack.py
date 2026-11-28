@@ -315,7 +315,7 @@ if coop_entry:
         "ValidOccupantTypes": ["Coop"],
         "AllowAnimalPregnancy": False,
         "HumanDoor": {"X": 2, "Y": 2},
-        "AnimalDoor": {"X": 3, "Y": 2, "Width": 1, "Height": 1},
+        "AnimalDoor": {"X": 3, "Y": 2, "Width": 2, "Height": 1},
         "SourceRect": {"X": 0, "Y": 0, "Width": 144, "Height": 112},
         "HayCapacity": 0,
     }
@@ -357,8 +357,8 @@ if coop_entry:
         errors.append("Roosthaven Coop: Deluxe Coop fixture relocation vectors must use Vector2 objects and retain vanilla positions")
 
     expected_layers = [
-        ({"X": 0, "Y": 112, "Width": 16, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -13}),
-        ({"X": 16, "Y": 112, "Width": 16, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
+        ({"X": 0, "Y": 112, "Width": 24, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": -13}),
+        ({"X": 24, "Y": 112, "Width": 24, "Height": 16}, {"X": 48, "Y": 96}, {"X": 0, "Y": 0}),
     ]
     layers = coop_entry.get("DrawLayers", [])
     if len(layers) != len(expected_layers):
