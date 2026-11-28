@@ -91,10 +91,24 @@ jobs:
           path: _releases
           create_attestations: false
 
-      - name: Upload ZIP as GitHub Actions artifact
+      - name: Stage installable mod folder for GitHub Actions artifact
+        run: |
+          ZIP="$(find RobinExpanded/bin -type f -name '*.zip' | head -n 1)"
+          mkdir -p _actions_artifact
+          unzip -q "$ZIP" -d _actions_artifact
+          test -f _actions_artifact/RobinExpanded/RobinExpanded.dll
+          test -f _actions_artifact/RobinExpanded/manifest.json
+          if find _actions_artifact -type f -name '*.zip' | grep -q .; then
+            echo "::error::Nested ZIP found in staged Actions artifact"
+            exit 1
+          fi
+          echo "Staged installable folder:"
+          find _actions_artifact/RobinExpanded -maxdepth 2 -type f | sort
+
+      - name: Upload installable mod folder as GitHub Actions artifact
         uses: actions/upload-artifact@v4
         with:
           name: RobinExpanded-Integrated-SMAPI-Mod
-          path: _releases/*.zip
+          path: _actions_artifact/RobinExpanded/**
           if-no-files-found: error
           retention-days: 30
