@@ -174,8 +174,24 @@ if entry:
         errors.append("Grand Barn: animal pregnancy must be enabled")
     if entry.get("Size") != {"X": 9, "Y": 4}:
         errors.append("Grand Barn: placement footprint must be 9x4 tiles")
-    if entry.get("AnimalDoor") != {"X": 6, "Y": 3, "Width": 2, "Height": 2}:
-        errors.append("Grand Barn: AnimalDoor must be 2x2")
+    if entry.get("AnimalDoor") != {"X": 6, "Y": 3, "Width": 2, "Height": 1}:
+        errors.append("Grand Barn: AnimalDoor must be the unobstructed 2x1 vanilla-style hatch")
+    if entry.get("SourceRect") != {"X": 0, "Y": 0, "Width": 144, "Height": 112}:
+        errors.append("Grand Barn: SourceRect must exclude the 16px animal-door sprite strip")
+    layers = entry.get("DrawLayers", [])
+    expected_layers = [
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 16}, [96, 96], [0, -19]),
+        ({"X": 0, "Y": 112, "Width": 32, "Height": 12}, [96, 84], [0, -19]),
+        ({"X": 32, "Y": 112, "Width": 32, "Height": 16}, [96, 80], [0, 0]),
+        ({"X": 64, "Y": 112, "Width": 32, "Height": 16}, [96, 96], [0, 0]),
+    ]
+    if len(layers) != len(expected_layers):
+        errors.append("Grand Barn: expected four vertical animal-door draw layers")
+    else:
+        for index, (source_rect, draw_position, offset) in enumerate(expected_layers):
+            layer = layers[index]
+            if layer.get("SourceRect") != source_rect or layer.get("DrawPosition") != draw_position or layer.get("AnimalDoorOffset") != offset:
+                errors.append(f"Grand Barn: animal-door draw layer {index + 1} does not match the vanilla vertical hatch layout")
     hopper = next((x for x in entry.get("IndoorItems", []) if x.get("ItemId") == "(BC)99"), None)
     if not hopper or hopper.get("Tile") != {"X": 17, "Y": 3} or hopper.get("Indestructible") is not True:
         errors.append("Grand Barn: feed hopper must be indestructible at tile 17,3")
