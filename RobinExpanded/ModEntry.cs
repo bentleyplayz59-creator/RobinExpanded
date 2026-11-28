@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework.Graphics;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley.GameData.Buildings;
@@ -49,40 +49,45 @@ namespace RobinExpanded
             string contentPath = Path.Combine(this.Helper.DirectoryPath, "content.json");
             try
             {
-                JObject content = JObject.Parse(File.ReadAllText(contentPath));
-                JArray changes = content["Changes"] as JArray;
-                if (changes == null)
-                    throw new InvalidDataException("content.json has no Changes array.");
-
-                foreach (JObject change in changes.OfType<JObject>())
+                using (JsonDocument content = JsonDocument.Parse(File.ReadAllText(contentPath)))
                 {
-                    string action = (string)change["Action"];
-                    string target = this.ResolveModId((string)change["Target"]);
-                    string logName = (string)change["LogName"] ?? action ?? "Unnamed content change";
+                    if (!content.RootElement.TryGetProperty("Changes", out JsonElement changes)
+                        || changes.ValueKind != JsonValueKind.Array)
+                        throw new InvalidDataException("content.json has no Changes array.");
 
-                    if (string.Equals(action, "Load", StringComparison.OrdinalIgnoreCase))
+                    foreach (JsonElement change in changes.EnumerateArray())
                     {
-                        string fromFile = (string)change["FromFile"];
-                        if (string.IsNullOrWhiteSpace(target) || string.IsNullOrWhiteSpace(fromFile))
-                            throw new InvalidDataException($"Load patch '{logName}' is missing Target or FromFile.");
+                        string action = change.TryGetProperty("Action", out JsonElement actionElement) ? actionElement.GetString() : null;
+                        string targetValue = change.TryGetProperty("Target", out JsonElement targetElement) ? targetElement.GetString() : null;
+                        string target = this.ResolveModId(targetValue);
+                        string logName = change.TryGetProperty("LogName", out JsonElement logElement)
+                            ? logElement.GetString()
+                            : action ?? "Unnamed content change";
 
-                        this.LoadPatches.Add(new LoadPatch
+                        if (string.Equals(action, "Load", StringComparison.OrdinalIgnoreCase))
                         {
-                            Name = logName,
-                            Target = target,
-                            FromFile = fromFile.Replace('/', Path.DirectorySeparatorChar)
-                        });
-                    }
-                    else if (string.Equals(action, "EditData", StringComparison.OrdinalIgnoreCase)
-                        && string.Equals(target, BuildingsAsset, StringComparison.OrdinalIgnoreCase))
-                    {
-                        // Building records are deserialized by SMAPI's game-aware JSON loader below.
-                        if (change["Entries"] == null)
-                            throw new InvalidDataException($"EditData patch '{logName}' has no Entries object.");
-                    }
-                    else
-                    {
-                        this.Monitor.Log($"Unsupported content.json action '{action}' for '{target}'.", LogLevel.Warn);
+                            string fromFile = change.TryGetProperty("FromFile", out JsonElement fileElement) ? fileElement.GetString() : null;
+                            if (string.IsNullOrWhiteSpace(target) || string.IsNullOrWhiteSpace(fromFile))
+                                throw new InvalidDataException($"Load patch '{logName}' is missing Target or FromFile.");
+
+                            this.LoadPatches.Add(new LoadPatch
+                            {
+                                Name = logName,
+                                Target = target,
+                                FromFile = fromFile.Replace('/', Path.DirectorySeparatorChar)
+                            });
+                        }
+                        else if (string.Equals(action, "EditData", StringComparison.OrdinalIgnoreCase)
+                            && string.Equals(target, BuildingsAsset, StringComparison.OrdinalIgnoreCase))
+                        {
+                            // Building records are deserialized by SMAPI's game-aware JSON loader below.
+                            if (!change.TryGetProperty("Entries", out JsonElement entries) || entries.ValueKind != JsonValueKind.Object)
+                                throw new InvalidDataException($"EditData patch '{logName}' has no Entries object.");
+                        }
+                        else
+                        {
+                            this.Monitor.Log($"Unsupported content.json action '{action}' for '{target}'.", LogLevel.Warn);
+                        }
                     }
                 }
 
@@ -339,7 +344,7 @@ namespace RobinExpanded
             addCheck(label + " AnimalHouse map type",
                 string.Equals(data.IndoorMapType, "StardewValley.AnimalHouse", StringComparison.Ordinal),
                 $"IndoorMapType = '{data.IndoorMapType ?? "(null)"}'");
-            addCheck(label + " capacity", data.MaxOccupants >= 20, $"MaxOccupants = {data.MaxOccupants}");
+            addCheck(label + " capacity", Convert.ToInt32(data.MaxOccupants) >= 20, $"MaxOccupants = {data.MaxOccupants}");
         }
 
         private void CheckAnimalCompatibility(
