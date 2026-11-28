@@ -100,11 +100,7 @@ jobs:
           test -f _actions_artifact/RobinExpanded/manifest.json
           test -f _actions_artifact/RobinExpanded/content.json
           test -d _actions_artifact/RobinExpanded/assets
-          TOP_LEVEL="$(find _actions_artifact -mindepth 1 -maxdepth 1 -printf '%f\\n' | sort)"
-          if [ "$TOP_LEVEL" != "RobinExpanded" ]; then
-            echo "::error::Actions artifact must contain exactly one top-level RobinExpanded folder; found: $TOP_LEVEL"
-            exit 1
-          fi
+          python -c "from pathlib import Path; p=Path('_actions_artifact'); e=list(p.iterdir()); assert len(e)==1 and e[0].name=='RobinExpanded' and e[0].is_dir(), f'Expected exactly one top-level RobinExpanded folder; found: {[x.name for x in e]}'"
           if find _actions_artifact -type f -name '*.zip' | grep -q .; then
             echo "::error::Nested ZIP found in staged Actions artifact"
             exit 1
