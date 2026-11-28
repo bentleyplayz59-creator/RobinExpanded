@@ -16,7 +16,7 @@ def replace_tokens(value):
     if isinstance(value, list):
         return [replace_tokens(item) for item in value]
     if isinstance(value, dict):
-        return {key: replace_tokens(item) for key, item in value.items()}
+        return {replace_tokens(key): replace_tokens(item) for key, item in value.items()}
     return value
 
 
