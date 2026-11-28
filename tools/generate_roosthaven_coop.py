@@ -146,7 +146,7 @@ def generate_map():
     if not any(tile is not None for row in hay for tile in row):
         raise ValueError("couldn't find the vanilla hay stack in Coop3 Back layer")
     for y in range(6,9):
-        back["rows"][y][14:23]=[None]*9
+        back["rows"][y][14:23]=[json.loads(json.dumps(floor_tile)) for _ in range(9)]
 
     for name,layer in m["layers"].items():
         old=layer["rows"]
