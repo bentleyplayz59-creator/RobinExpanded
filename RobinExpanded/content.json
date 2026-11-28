@@ -8,6 +8,12 @@
       "FromFile": "assets/buildings/GrandBarn.png"
     },
     {
+      "LogName": "Load movable Grand Barn animal door panels",
+      "Action": "Load",
+      "Target": "Mods/{{ModId}}/GrandBarnDoors",
+      "FromFile": "assets/buildings/GrandBarnDoors.png"
+    },
+    {
       "LogName": "Load expanded Grand Barn interior map",
       "Action": "Load",
       "Target": "Maps/{{ModId}}_GrandBarn",
@@ -25,30 +31,103 @@
           "Builder": "Robin",
           "BuildCost": 40000,
           "BuildMaterials": [
-            {"ItemId": "(O)388", "Amount": 600},
-            {"ItemId": "(O)390", "Amount": 350},
-            {"ItemId": "(O)709", "Amount": 100}
+            {
+              "ItemId": "(O)388",
+              "Amount": 600
+            },
+            {
+              "ItemId": "(O)390",
+              "Amount": 350
+            },
+            {
+              "ItemId": "(O)709",
+              "Amount": 100
+            }
           ],
           "BuildDays": 3,
           "BuildingToUpgrade": "Deluxe Barn",
-          "Size": {"X": 9, "Y": 4},
-          "HumanDoor": {"X": 1, "Y": 3},
-          "AnimalDoor": {"X": 6, "Y": 3, "Width": 2, "Height": 2},
+          "Size": {
+            "X": 9,
+            "Y": 4
+          },
+          "HumanDoor": {
+            "X": 1,
+            "Y": 3
+          },
+          "AnimalDoor": {
+            "X": 6,
+            "Y": 3,
+            "Width": 2,
+            "Height": 2
+          },
+          "AnimalDoorOpenDuration": 0.4,
+          "AnimalDoorCloseDuration": 0.6,
           "AnimalDoorOpenSound": "doorCreak",
           "AnimalDoorCloseSound": "doorCreakReverse",
+          "DrawLayers": [
+            {
+              "Id": "{{ModId}}_GrandBarnAnimalDoorLeft",
+              "Texture": "Mods/{{ModId}}/GrandBarnDoors",
+              "SourceRect": {
+                "X": 0,
+                "Y": 0,
+                "Width": 16,
+                "Height": 32
+              },
+              "DrawPosition": "96, 80",
+              "DrawInBackground": false,
+              "SortTileOffset": 0.02,
+              "AnimalDoorOffset": {
+                "X": -16,
+                "Y": 0
+              }
+            },
+            {
+              "Id": "{{ModId}}_GrandBarnAnimalDoorRight",
+              "Texture": "Mods/{{ModId}}/GrandBarnDoors",
+              "SourceRect": {
+                "X": 16,
+                "Y": 0,
+                "Width": 16,
+                "Height": 32
+              },
+              "DrawPosition": "112, 80",
+              "DrawInBackground": false,
+              "SortTileOffset": 0.02,
+              "AnimalDoorOffset": {
+                "X": 16,
+                "Y": 0
+              }
+            }
+          ],
+          "ActionTiles": [
+            {
+              "Id": "{{ModId}}_GrandBarnToggleAnimalDoor",
+              "Tile": {
+                "X": 6,
+                "Y": 3
+              },
+              "Action": "BuildingToggleAnimalDoor"
+            }
+          ],
           "IndoorMap": "{{ModId}}_GrandBarn",
           "IndoorMapType": "StardewValley.AnimalHouse",
           "IndoorItems": [
             {
               "Id": "{{ModId}}_GrandBarn_FeedHopper",
               "ItemId": "(BC)99",
-              "Tile": {"X": 17, "Y": 3},
+              "Tile": {
+                "X": 17,
+                "Y": 3
+              },
               "Indestructible": true,
               "ClearTile": true
             }
           ],
           "MaxOccupants": 20,
-          "ValidOccupantTypes": ["Barn"],
+          "ValidOccupantTypes": [
+            "Barn"
+          ],
           "AllowAnimalPregnancy": true,
           "HayCapacity": 600
         }
