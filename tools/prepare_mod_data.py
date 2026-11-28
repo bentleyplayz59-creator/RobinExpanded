@@ -30,6 +30,7 @@ def main():
     expected = {
         MOD_ID + "_GrandBarn",
         MOD_ID + "_RoosthavenCoop",
+        MOD_ID + "_GreenhouseUpgrade",
     }
     if set(entries) != expected:
         raise SystemExit(f"Expected exactly {sorted(expected)}, found {sorted(entries)}")

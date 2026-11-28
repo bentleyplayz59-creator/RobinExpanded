@@ -26,6 +26,18 @@
       "FromFile": "assets/maps/RoosthavenCoop.tbin"
     },
     {
+      "LogName": "Expanded Greenhouse exterior",
+      "Action": "Load",
+      "Target": "Mods/{{ModId}}/Greenhouse",
+      "FromFile": "assets/buildings/Greenhouse.png"
+    },
+    {
+      "LogName": "Expanded Greenhouse interior",
+      "Action": "Load",
+      "Target": "Maps/Greenhouse",
+      "FromFile": "assets/maps/Greenhouse.tbin"
+    },
+    {
       "LogName": "Grand Barn building data",
       "Action": "EditData",
       "Target": "Data/Buildings",
@@ -418,6 +430,107 @@
               }
             }
           ],
+          "CustomFields": null
+        },
+        "{{ModId}}_GreenhouseUpgrade": {
+          "Name": "{{i18n:Greenhouse.Name}}",
+          "NameForGeneralType": null,
+          "Description": "{{i18n:Greenhouse.Description}}",
+          "Texture": "Mods/{{ModId}}/Greenhouse",
+          "Skins": [],
+          "DrawShadow": false,
+          "UpgradeSignTile": [
+            3,
+            5
+          ],
+          "UpgradeSignHeight": 34,
+          "Size": {
+            "X": 10,
+            "Y": 6
+          },
+          "FadeWhenBehind": true,
+          "SourceRect": {
+            "X": 0,
+            "Y": 0,
+            "Width": 160,
+            "Height": 160
+          },
+          "SeasonOffset": [
+            0,
+            0
+          ],
+          "DrawOffset": [
+            0,
+            0
+          ],
+          "SortTileOffset": 0,
+          "CollisionMap": null,
+          "AdditionalPlacementTiles": [
+            {
+              "TileArea": {
+                "X": 2,
+                "Y": 6,
+                "Width": 3,
+                "Height": 2
+              },
+              "OnlyNeedsToBePassable": true
+            }
+          ],
+          "BuildingType": "StardewValley.Buildings.GreenhouseBuilding",
+          "Builder": "Robin",
+          "BuildCondition": "BUILDINGS_CONSTRUCTED Farm Greenhouse",
+          "BuildDays": 3,
+          "BuildCost": 50000,
+          "BuildMaterials": [
+            {
+              "ItemId": "(O)388",
+              "Amount": 500
+            },
+            {
+              "ItemId": "(O)390",
+              "Amount": 250
+            }
+          ],
+          "BuildingToUpgrade": "Greenhouse",
+          "MagicalConstruction": false,
+          "BuildMenuDrawOffset": [
+            0,
+            0
+          ],
+          "HumanDoor": {
+            "X": 4,
+            "Y": 5
+          },
+          "AnimalDoor": {
+            "X": -1,
+            "Y": -1,
+            "Width": 0,
+            "Height": 0
+          },
+          "AnimalDoorOpenDuration": 0,
+          "AnimalDoorOpenSound": null,
+          "AnimalDoorCloseDuration": 0,
+          "AnimalDoorCloseSound": null,
+          "NonInstancedIndoorLocation": "Greenhouse",
+          "IndoorMap": "Greenhouse",
+          "IndoorMapType": null,
+          "MaxOccupants": 20,
+          "ValidOccupantTypes": [],
+          "AllowAnimalPregnancy": false,
+          "IndoorItemMoves": null,
+          "IndoorItems": null,
+          "AddMailOnBuild": null,
+          "Metadata": {},
+          "ModData": {},
+          "HayCapacity": 0,
+          "Chests": null,
+          "DefaultAction": null,
+          "AdditionalTilePropertyRadius": 2,
+          "AllowsFlooringUnderneath": true,
+          "ActionTiles": [],
+          "TileProperties": [],
+          "ItemConversions": null,
+          "DrawLayers": null,
           "CustomFields": null
         }
       }

@@ -39,6 +39,9 @@ jobs:
       - name: Generate Roosthaven Coop assets from vanilla references
         run: python tools/generate_roosthaven_coop.py
 
+      - name: Generate expanded greenhouse assets
+        run: python tools/generate_expanded_greenhouse.py
+
       - name: Generate SMAPI building data from content.json
         run: python tools/prepare_mod_data.py
 
@@ -50,7 +53,7 @@ jobs:
           python - <<'PY'
           import zlib
           from pathlib import Path
-          for name in ("GrandBarn", "RoosthavenCoop"):
+          for name in ("GrandBarn", "RoosthavenCoop", "Greenhouse"):
               source = Path(f"RobinExpanded/assets/maps/{name}.tbin.zlib")
               target = source.with_suffix("")
               target.write_bytes(zlib.decompress(source.read_bytes()))

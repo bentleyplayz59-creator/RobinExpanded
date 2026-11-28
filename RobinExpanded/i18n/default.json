@@ -2,5 +2,7 @@
   "GrandBarn.Name": "Grand Barn",
   "GrandBarn.Description": "A huge barn that houses up to 20 barn animals. Upgrades from the Deluxe Barn.",
   "RoosthavenCoop.Name": "Roosthaven Coop",
-  "RoosthavenCoop.Description": "A spacious, upgraded coop with room for up to 20 coop animals. Upgrades from the Deluxe Coop."
+  "RoosthavenCoop.Description": "A spacious, upgraded coop with room for up to 20 coop animals. Upgrades from the Deluxe Coop.",
+  "Greenhouse.Name": "Expanded Greenhouse",
+  "Greenhouse.Description": "A larger greenhouse with expanded year-round growing space. Upgrades the restored Greenhouse."
 }
