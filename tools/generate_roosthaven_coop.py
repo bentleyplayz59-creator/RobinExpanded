@@ -182,11 +182,12 @@ def generate_map():
         left_frame=json.loads(json.dumps(bottom[1]))
         right_frame=json.loads(json.dumps(bottom[3]))
         bottom[1]=None
-        bottom[2]=json.loads(json.dumps(floor_tile)) if layer_name=="Buildings" else None
+        bottom[2]=None
         bottom[3]=None
         bottom[10]=left_frame
         bottom[11]=None
         bottom[12]=right_frame
+    back["rows"][22][8]=json.loads(json.dumps(floor_tile))
     path_row=m["layers"]["Paths"]["rows"][22]
     old_path=path_row[2]
     path_row[2]=None
