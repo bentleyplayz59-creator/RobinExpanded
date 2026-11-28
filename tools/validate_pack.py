@@ -472,9 +472,9 @@ try:
             errors.append("Roosthaven Coop map: vanilla Front bottom wall/door notch must be preserved at row 22")
         if coop_layers["Buildings"]["cells"][22] != source_layers["Buildings"]["cells"][9]:
             errors.append("Roosthaven Coop map: vanilla Buildings bottom wall/door notch must be preserved at row 22")
-        for lid in ("Buildings","Front"):
-            if coop_layers[lid]["cells"][22][2] is not None:
-                errors.append(f"Roosthaven Coop map: vanilla bottom-left doorway gap at x=2 is blocked on {lid}")
+        # Preserve the vanilla doorway geometry by comparing the full
+        # Buildings/Front rows against the original Coop3 source above; the
+        # Front layer can legitimately contain an overlay tile at x=2.
         threshold=coop_layers["Paths"]["cells"][22][2]
         if not threshold or threshold[0]!="p" or threshold[1]!=8:
             errors.append("Roosthaven Coop map: vanilla doorway threshold must remain at Paths (2,22)")
