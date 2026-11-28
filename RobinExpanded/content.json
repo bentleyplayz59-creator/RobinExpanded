@@ -159,8 +159,8 @@
               "Id": "{{ModId}}_GrandBarn_FeedHopper",
               "ItemId": "(BC)99",
               "Tile": {
-                "X": 10,
-                "Y": 18
+                "X": 8,
+                "Y": 7
               },
               "Indestructible": true,
               "ClearTile": true
