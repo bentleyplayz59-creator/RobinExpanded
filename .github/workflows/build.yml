@@ -3,12 +3,13 @@ name: Build and validate Robin Expanded
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -118,3 +119,16 @@ jobs:
           path: _actions_artifact/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish versioned GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Robin Expanded ${{ github.ref_name }}
+          body: |
+            Alpha release of Robin Expanded for Stardew Valley 1.6.
+
+            This is a development build. Back up your save before testing.
+          files: _releases/*.zip
+          prerelease: true
+          fail_on_unmatched_files: true
