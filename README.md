@@ -12,7 +12,6 @@
   &nbsp; <a href="https://discord.gg/g88sJZpdq9">Discord Support</a>
 </p>
 
-<text></text>
 
 A single-folder Stardew Valley SMAPI mod by Bentley Playz.
 
