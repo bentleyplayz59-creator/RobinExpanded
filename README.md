@@ -1,10 +1,26 @@
 # Robin Expanded
 
+<p align="center">
+  <img src="https://img.shields.io/badge/BentleyPlayz-Creator-8B5CF6?style=for-the-badge" alt="BentleyPlayz Creator" />
+  <img src="https://img.shields.io/badge/Stardew%20Valley-1.6-2EA44F?style=for-the-badge" alt="Stardew Valley 1.6" />
+  <img src="https://img.shields.io/badge/SMAPI-4.x-2563EB?style=for-the-badge" alt="SMAPI 4.x" />
+  <img src="https://img.shields.io/github/actions/workflow/status/bentleyplayz59-creator/RobinExpanded/build.yml?branch=main&style=for-the-badge&label=build" alt="Build status" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/bentleyplayz59-creator/RobinExpanded/releases"><img src="https://img.shields.io/badge/ALPHA%20DOWNLOAD-GitHub%20Releases-7C3AED?style=for-the-badge&logo=github" alt="Alpha releases" /></a>
+  &nbsp; <a href="https://discord.gg/g88sJZpdq9">Discord Support</a>
+</p>
+
+<text></text>
+
 A single-folder Stardew Valley SMAPI mod by Bentley Playz.
 
 Robin Expanded adds two animal-building upgrades:
 - **Grand Barn**, an upgrade from the vanilla Deluxe Barn with a 9x4 exterior, expanded 35x23 AnimalHouse interior, 20 Barn occupants, pregnancy support, and 600 hay capacity.
 - **Roosthaven Coop**, an upgrade from the vanilla Deluxe Coop with a 9x4 exterior, expanded 23x23 AnimalHouse interior, and 20 Coop occupants.
+
+<p align="center"><strong>Development status: Alpha — version 0.1.10-alpha.</strong> Back up your save before testing development builds.</p>
 
 ## Requirements
 
@@ -34,3 +50,8 @@ The report files are:
 - `diagnostics/Data_FarmAnimals.json`
 
 Diagnostics are read-only. They do not edit the save or silently rewrite game data. Static CI validation and a successful DLL build do not replace Android in-game testing.
+
+
+## Support
+
+Join the [BentleyPlayz Discord Support Server](https://discord.gg/g88sJZpdq9) for help and feedback. Static CI checks and a successful build do not replace in-game testing.
